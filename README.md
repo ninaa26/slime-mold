@@ -92,6 +92,7 @@ takes `src out scale duration_ms dither colors` and needs Pillow.
 - Reid et al. (2012). Slime mold uses an externalized spatial "memory" to navigate in complex
   environments. *PNAS* 109.
 - Jenson (2019). *Physarum*. The agent model as a drawing tool.
+- Vira, P. *Slime Molds (Physarum)*, p5.js coding tutorial. https://www.pattvira.com/coding-tutorials/v/slime-molds-physarum
 - Shiffman, *The Nature of Code*, chapter 8.
 
 ---
