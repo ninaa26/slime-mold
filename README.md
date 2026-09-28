@@ -1,99 +1,89 @@
 # Physarum
 
-*Physarum polycephalum* is a single cell with millions of nuclei and no brain. Fed oat
-flakes on agar, it spreads out, finds the food, and then pulls back into a network of tubes
-that links the flakes by short, sturdy routes. It is the organism that solved a maze
-(Nakagaki 2000) and redrew the Tokyo rail network (Tero 2010).
-
-This is a live simulation of that behaviour. About 20,000 growing tips each follow the same
-six simple rules. None of them knows the shape of the network. It emerges anyway.
+*Physarum polycephalum* is a slime mould: one cell with millions of nuclei and no brain, which
+still builds efficient networks between food. This piece gives about a million tips, split into
+two or three colonies, the same few rules and lets them share one screen. Each colony follows
+its own trail and avoids the others', so each weaves its network through the gaps the others leave.
 
 **Try it:** https://ninaa26.github.io/slime-mold/
 
-![The plasmodium spreads from the centre of an agar plate, finds the oat flakes and hardens into veins between them](slime-mold.gif)
+![Pattern No. 1: a teal colony's walls close into cells while a green colony fills them](slime-mold.gif)
 
 ## Play
 
 | | |
 |---|---|
-| **Click** | Drop an oat flake. A tube reaches it and joins it to the network. |
-| **Hold** | Start a new colony at that spot. |
-| **1 · 2 · 3** | Agar plate, tree, leaf. |
-| **Space · R · H** | Pause, start over, hide everything. |
+| **Drag** | Stir the colonies. The holes you carve heal. |
+| **‹ ›** or **← →** | Step through numbered patterns. Each number always grows the same rules. |
+| **Space · R · H** | Pause, start the pattern again, hide everything. |
 
-The interface fades away when you stop moving. **How it grows** (bottom right) explains
-the rules with diagrams.
+The interface fades when you stop moving. **How it grows** explains the rules and lists the
+current pattern's settings. The first 24 numbers are a curated order; every number after that
+is a new pattern.
 
-## The six rules
+## The rules
 
 Every tip, every step:
 
-1. **Sense.** Smell three spots just ahead: left, straight and right.
-2. **Turn.** Turn toward the strongest smell. Food and the colony's own tubes smell good;
-   its old slime trail smells bad.
-3. **Step and build.** Move forward one step and lay down a little tube. If the spot ahead is
-   too crowded, stay put and turn somewhere random.
-4. **Fade.** Everything blurs a little and fades 5.5% per step. Busy tubes stay thick;
-   abandoned ones disappear.
-5. **Feed and carry.** A tip that reaches food carries it back through the tubes, and tube laid
-   while carrying is thicker. The routes between food become the main veins.
-6. **Give up.** A tip that searches too long without food withdraws into food the colony already
-   holds, so dead-end branches thin away. One tip in five never gives up, and keeps the front
-   exploring.
+1. **Sense.** Smell three spots ahead: left, straight and right.
+2. **Turn.** Turn toward the strongest smell. Its own colony's trail smells good; other
+   colonies' trails smell bad.
+3. **Move.** Take one step forward. The screen has no edges: leave one side, arrive on the other.
+4. **Leave a trail.** Drop a little of the colony's chemical.
+5. **Spread and fade.** Every trail blurs into its neighbours and fades a little.
 
-Rules 1 to 4 are Jeff Jones's agent model of *Physarum* (2010). Rules 5 and 6 add the two
-behaviours that make the real organism forage: tubes carrying flow thicken (Tero et al. 2010),
-and tubes that find nothing retract, while an expansion front keeps searching.
+Each colony has its own sensor angle, sensor reach, turn angle, step length and fade rate, and
+its own likes and dislikes of the other colonies' trails. Those few numbers are all that separate
+cells from stripes from mazes.
 
-## Reading the colours
+Rules 1 to 5 are Jeff Jones's agent model of *Physarum* (2010). Giving several colonies their own
+chemicals and letting them repel each other follows Michael Fogleman's multi-species version.
 
-The colours are sampled from photographs of living plasmodia. The organism is lemon-yellow
-and reflective, not luminous, so everything is lit by one lamp from the upper left.
+## How it's built
 
-- **Deep yellow:** thick tubes carrying the most flow.
-- **Pale cream:** the advancing fan, before it resolves into tubes.
-- **Grey film:** the old slime trail. The organism avoids it, which works as an external
-  memory of where it has already searched (Reid et al. 2012).
-- Tubes swell and relax on a slow cycle, like the organism's shuttle streaming.
+`index.html` is one self-contained file. It runs on the graphics card with WebGL 2:
 
-## Substrates
+- each tip is one pixel of a float texture holding its position, heading and colony;
+- a fragment shader does sense, turn and move for every tip at once;
+- every tip is then drawn as a single additive point into a trail texture, one colour channel
+  per colony;
+- a second shader blurs and fades the trails on a wrapped grid;
+- the final pass normalises each colony's trail by its expected steady-state level, shapes it
+  with a gamma curve and lays the colonies' colours over a dark ground.
 
-- **Agar plate:** seven oat flakes in a glass dish, the classic lab setup.
-- **Tree:** a recursive tree after *The Nature of Code* 8.6. The branches are nutrient.
-- **Leaf:** a decaying leaf whose veins are nutrient.
+It needs a browser with WebGL 2 and float textures (any recent desktop Chrome, Edge, Firefox or
+Safari).
+
+## The specimen
+
+[`specimen/`](specimen/index.html) is the version that behaves like the living organism: one
+colony on an agar plate foraging for oat flakes, where tubes that carry food thicken and dead ends
+retract (after Tero et al. 2010). The first prototype is kept in [`prototype/`](prototype/).
 
 ## Files
 
 | | |
 |---|---|
-| `index.html` | The simulation. One self-contained file, no build step. |
-| `slime-mold.gif` | The teaser loop. |
-| `prototype/` | The first version, kept for reference. |
-| `tools/capture_server.py` | Serves the sketch and saves the frames it posts back. |
-| `tools/make_gif.py` | Builds a GIF from those frames on one stable palette. |
+| `index.html` | The colonies, on the GPU. |
+| `specimen/index.html` | The foraging organism, on the CPU. |
+| `prototype/` | The first version. |
+| `slime-mold.gif` | Teaser loop of pattern No. 1. |
+| `tools/capture_server.py` | Serves the repo and saves frames the page posts back. |
+| `tools/make_gif.py` | Builds a GIF from those frames on one palette. |
 
-### Re-rendering the GIF
-
-```bash
-python3 tools/capture_server.py          # serves the repo on http://127.0.0.1:8777
-# open http://127.0.0.1:8777/index.html?rec and let it run to the end
-python3 tools/make_gif.py .frames slime-mold.gif 0.8
-```
-
-`?rec` runs a scripted 150-frame take at 900×560, dropping oat flakes as it goes. `make_gif.py`
-takes `src out scale duration_ms dither colors` and needs Pillow.
+To re-render the GIF: run `python3 tools/capture_server.py`, open
+`http://127.0.0.1:8777/index.html?rec&n=1` (`n` is the pattern number) and wait for it to finish,
+then `python3 tools/make_gif.py .frames slime-mold.gif 0.6`.
 
 ## References
 
-- Nakagaki, Yamada & Tóth (2000). Maze-solving by an amoeboid organism. *Nature* 407.
-- Tero et al. (2010). Rules for biologically inspired adaptive network design. *Science* 327.
 - Jones (2010). Characteristics of pattern formation and evolution in approximations of
   Physarum transport networks. *Artificial Life* 16(2).
-- Reid et al. (2012). Slime mold uses an externalized spatial "memory" to navigate in complex
-  environments. *PNAS* 109.
-- Jenson (2019). *Physarum*. The agent model as a drawing tool.
+- Jenson (2019). *Physarum*. https://cargocollective.com/sagejenson/physarum
+- Fogleman. *physarum*. https://github.com/fogleman/physarum
 - Vira, P. *Slime Molds (Physarum)*, p5.js coding tutorial. https://www.pattvira.com/coding-tutorials/v/slime-molds-physarum
-- Shiffman, *The Nature of Code*, chapter 8.
+- Tero et al. (2010). Rules for biologically inspired adaptive network design. *Science* 327.
+- Nakagaki, Yamada & Tóth (2000). Maze-solving by an amoeboid organism. *Nature* 407.
 
 ---
 

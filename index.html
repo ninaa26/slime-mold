@@ -4,192 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Physarum</title>
-<meta name="description" content="A slime mould, Physarum polycephalum, foraging for oat flakes. Four simple rules, run by thousands of sensing tips, build a network no single tip can see.">
+<meta name="description" content="A million simple agents, a few colonies of slime mould, and six rules. Each colony follows its own trail and avoids the others.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500&display=swap">
 <style>
-  /* A specimen under one lamp on a dark bench. A single dark look by design:
-     every colour is set explicitly, so it reads the same on any host. */
+  /* One dark look by design: the patterns carry the colour, so the interface
+     stays neutral and every colour is set explicitly. */
   :root{
     color-scheme:dark;
-    --bench:#060709;
-    --ink:#ece5c9;          /* label paper, lit */
-    --ink-2:#a39d86;
-    --ink-3:#6c6858;
-    --plasmodium:#d9cc48;   /* the organism's own lemon yellow */
-    --glass:rgba(12,13,16,.72);
-    --hair:rgba(236,229,201,.10);
+    --ground:#050506;
+    --ink:#efe9d8;
+    --ink-2:#a8a293;
+    --ink-3:#6d695e;
+    --accent:#e9d94a;
+    --glass:rgba(10,10,12,.66);
+    --hair:rgba(239,233,216,.12);
     --serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;
     --sans:"Instrument Sans",ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;
     --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
     --gut:max(18px,env(safe-area-inset-left,0px));
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--bench);color:var(--ink);
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);
     font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;cursor:crosshair;touch-action:none}
+  canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;cursor:grab;touch-action:none}
+  canvas#c:active{cursor:grabbing}
   button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-  button:focus-visible{outline:1px solid var(--plasmodium);outline-offset:3px;border-radius:3px}
+  button:focus-visible,a:focus-visible{outline:1px solid var(--accent);outline-offset:3px;border-radius:3px}
+  a{color:inherit}
 
-  /* chrome fades while the organism is left alone, and returns on any movement */
   .chrome{transition:opacity .9s ease}
   body.idle .chrome{opacity:0;pointer-events:none}
-  body.idle #label{opacity:.38}
-  body.clean .chrome, body.clean #label, body.rec .chrome, body.rec #label, body.rec #hint{display:none}
+  body.idle #label{opacity:.35}
+  body.clean .chrome, body.clean #label, body.clean #hint, body.rec .chrome, body.rec #label, body.rec #hint{display:none}
 
-  /* specimen label, top left */
   #label{position:fixed;left:var(--gut);top:calc(16px + env(safe-area-inset-top,0px));z-index:5;
     pointer-events:none;transition:opacity 1.2s ease;max-width:calc(100vw - 2*var(--gut))}
   #label h1{margin:0;font-family:var(--serif);font-style:italic;font-weight:400;
-    font-size:clamp(26px,3.1vw,40px);line-height:1;letter-spacing:-.01em;color:var(--ink);
-    text-shadow:0 2px 18px rgba(0,0,0,.8)}
+    font-size:clamp(28px,3.2vw,42px);line-height:1;letter-spacing:-.01em;color:var(--ink);
+    text-shadow:0 2px 20px rgba(0,0,0,.85)}
   #label .meta{margin-top:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--ink-2);display:flex;gap:14px;flex-wrap:wrap;
-    font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.9)}
-  #label .meta b{font-weight:500;color:var(--plasmodium)}
+    text-transform:uppercase;color:var(--ink-2);display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+    font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.95)}
+  #label .meta b{font-weight:500;color:var(--ink)}
+  #swatches{display:inline-flex;gap:4px}
+  #swatches i{width:9px;height:9px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 
-  /* dock, bottom centre */
   #dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));
-    z-index:6;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;
+    z-index:6;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;
     background:var(--glass);border:1px solid var(--hair);
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     font-family:var(--mono);font-size:11px;letter-spacing:.08em;max-width:calc(100vw - 2*var(--gut))}
-  #dock button{padding:8px 13px;border-radius:999px;color:var(--ink-2);white-space:nowrap;transition:color .2s,background .2s}
-  #dock button:hover{color:var(--ink)}
-  #dock button[aria-pressed="true"]{color:#15130a;background:var(--plasmodium)}
-  #dock .sep{width:1px;height:18px;background:var(--hair);margin:0 4px;flex:none}
-  #dock .ico{padding:8px 11px;display:grid;place-items:center}
+  #dock button{padding:8px 12px;border-radius:999px;color:var(--ink-2);white-space:nowrap;transition:color .2s,background .2s}
+  #dock button:hover{color:var(--ink);background:rgba(239,233,216,.06)}
+  #dock .num{min-width:74px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;padding:0 4px}
+  #dock .sep{width:1px;height:18px;background:var(--hair);margin:0 5px;flex:none}
+  #dock .ico{padding:8px 10px;display:grid;place-items:center}
   #dock svg{width:13px;height:13px;display:block}
 
-  /* first-run hint */
   #hint{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
     z-index:5;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink);
-    text-align:center;pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.9);
+    text-align:center;pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.95);
     transition:opacity 1.2s ease;width:max-content;max-width:calc(100vw - 2*var(--gut))}
   #hint small{display:block;margin-top:5px;font-family:var(--mono);font-style:normal;font-size:10.5px;
     letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
   #hint.gone{opacity:0}
 
-  /* "how it grows" sheet */
-  #sheet{position:fixed;top:0;right:0;bottom:0;z-index:8;width:min(430px,100vw);overflow-y:auto;
+  #sheet{position:fixed;top:0;right:0;bottom:0;z-index:8;width:min(440px,100vw);overflow-y:auto;
     padding:calc(28px + env(safe-area-inset-top,0px)) 30px calc(90px + env(safe-area-inset-bottom,0px));
-    background:rgba(8,9,11,.9);border-left:1px solid var(--hair);
+    background:rgba(8,8,10,.9);border-left:1px solid var(--hair);
     -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
     transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.7,.1,1)}
   body.sheet #sheet{transform:none}
   #sheet .close{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));right:18px;
     font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-2);padding:6px 8px}
   #sheet .close:hover{color:var(--ink)}
-  #sheet h2{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;text-wrap:balance}
-  #sheet .lede{margin:0 0 26px;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch}
-  #sheet ol{list-style:none;margin:0;padding:0;display:grid;gap:22px;counter-reset:r}
-  #sheet li{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;counter-increment:r}
-  #sheet li svg{width:64px;height:64px;border-radius:10px;background:rgba(236,229,201,.035);border:1px solid var(--hair)}
-  #sheet li h3{margin:2px 0 4px;font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--plasmodium)}
-  #sheet li h3::before{content:counter(r) "  ";color:var(--ink-3)}
-  #sheet li p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
-  #sheet .result{margin:28px 0 0;padding:16px 0 0;border-top:1px solid var(--hair);
-    font-family:var(--serif);font-size:21px;line-height:1.35;color:var(--ink);text-wrap:balance}
-  #sheet h4{margin:30px 0 10px;font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.16em;
+  #sheet h2{margin:0 0 8px;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;text-wrap:balance;max-width:14ch}
+  #sheet .lede{margin:0 0 24px;font-size:14.5px;line-height:1.6;color:var(--ink-2);max-width:60ch}
+  #sheet ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:r}
+  #sheet li{display:grid;grid-template-columns:22px 1fr;gap:10px;counter-increment:r}
+  #sheet li::before{content:counter(r);font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-top:3px}
+  #sheet li b{display:block;font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink);margin-bottom:3px}
+  #sheet li span{font-size:14px;line-height:1.5;color:var(--ink-2)}
+  #sheet .result{margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--hair);
+    font-family:var(--serif);font-size:21px;line-height:1.35;text-wrap:balance}
+  #sheet h4{margin:28px 0 10px;font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.16em;
     text-transform:uppercase;color:var(--ink-3)}
+  #params{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+  #params th{font-weight:400;color:var(--ink-3);text-align:right;padding:5px 0 7px 8px;letter-spacing:.04em}
+  #params th:first-child,#params td:first-child{text-align:left;padding-left:0}
+  #params td{text-align:right;padding:6px 0 6px 8px;border-top:1px solid var(--hair);color:var(--ink)}
+  #params td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:-1px}
   #sheet dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13.5px;line-height:1.45}
   #sheet dt{font-family:var(--mono);font-size:11px;color:var(--ink);white-space:nowrap;padding-top:2px}
   #sheet dd{margin:0;color:var(--ink-2)}
+  #sheet .note{font-size:13.5px;line-height:1.55;color:var(--ink-2);margin:0}
   #sheet .refs{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55;color:var(--ink-3);display:grid;gap:6px}
   #sheet .refs i{color:var(--ink-2)}
   #sheet .by{margin-top:26px;font-size:12.5px;color:var(--ink-3)}
 
+  #nogl{position:fixed;inset:0;display:grid;place-items:center;padding:0 var(--gut);text-align:center}
+  #nogl p{max-width:44ch;font-size:15px;line-height:1.6;color:var(--ink-2)}
+  #nogl h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0 0 10px;color:var(--ink)}
+
   @media (max-width:560px){
     #dock{font-size:10.5px}
-    #dock button{padding:8px 9px}
-    #dock .ico{padding:8px 8px}
+    #dock button{padding:8px 8px}
+    #dock .num{min-width:58px}
     #sheet{padding-left:22px;padding-right:22px}
   }
-  @media (prefers-reduced-motion:reduce){
-    .chrome,#label,#hint,#sheet{transition:none}
-  }
+  @media (prefers-reduced-motion:reduce){ .chrome,#label,#hint,#sheet{transition:none} }
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Live simulation of a slime mould growing across the plate"></canvas>
+<canvas id="c" aria-label="A live simulation of slime mould colonies forming networks across the screen"></canvas>
 
 <div id="label">
-  <h1>Physarum polycephalum</h1>
-  <div class="meta"><span id="mPlate">Agar plate</span><span><b id="mOats">0</b> oat flakes</span><span><b id="mCol">1</b> colony</span></div>
+  <h1>Physarum</h1>
+  <div class="meta"><span id="swatches"></span><span id="mName">—</span><span><b id="mTips">0</b> tips</span></div>
 </div>
 
-<div id="hint">Click to drop an oat flake<small>hold to start a new colony</small></div>
+<div id="hint">Drag to stir it<small>‹ › for a new pattern</small></div>
 
 <nav id="dock" class="chrome" aria-label="Controls">
-  <div id="envs" style="display:contents"></div>
+  <button id="bPrev" class="ico" aria-label="Previous pattern" title="Previous pattern (←)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button>
+  <span class="num" id="dNum">No. 1</span>
+  <button id="bNext" class="ico" aria-label="Next pattern" title="Next pattern (→)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg></button>
   <span class="sep" aria-hidden="true"></span>
-  <button id="bPause" class="ico" aria-label="Pause" title="Pause (Space)"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="2.6" height="9" rx=".6"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6"/></svg></button>
-  <button id="bReset" class="ico" aria-label="Start over" title="Start over (R)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 6a4 4 0 1 1-1.2-2.85"/><path d="M9.3 1.2v2.4H6.9"/></svg></button>
+  <button id="bPause" class="ico" aria-label="Pause" title="Pause (Space)"></button>
+  <button id="bReset" class="ico" aria-label="Start this pattern again" title="Start again (R)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 6a4 4 0 1 1-1.2-2.85"/><path d="M9.3 1.2v2.4H6.9"/></svg></button>
   <span class="sep" aria-hidden="true"></span>
   <button id="bHow" aria-expanded="false" aria-controls="sheet">How it grows</button>
 </nav>
 
 <aside id="sheet" aria-label="How it grows">
   <button class="close" id="bClose">Close ✕</button>
-  <h2>A cell with no brain, solving a maze</h2>
-  <p class="lede"><i>Physarum polycephalum</i> is a single cell with millions of nuclei and no nervous
-    system. Fed oat flakes, it spreads a fan-shaped sheet and then pulls back into a network of tubes that
-    joins the food by short, sturdy routes. This simulation gives about 20,000 of its growing tips
-    the same six rules, and nothing else.</p>
+  <h2>Colonies with no brain</h2>
+  <p class="lede"><i>Physarum polycephalum</i>, a slime mould, is one cell with millions of nuclei and no
+    nervous system, yet it builds efficient networks between food. Here about a million tips, split into
+    colonies, each follow the same few rules. Every colour is a colony.</p>
   <ol>
-    <li>
-      <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#6c6858" stroke-width="1" stroke-dasharray="2 2"><path d="M22 44 L38 22"/><path d="M22 44 L44 34"/><path d="M22 44 L28 18"/></g><circle cx="22" cy="44" r="4" fill="#d9cc48"/><circle cx="38" cy="22" r="3" fill="#ece5c9"/><circle cx="44" cy="34" r="3" fill="none" stroke="#ece5c9"/><circle cx="28" cy="18" r="3" fill="none" stroke="#ece5c9"/></svg>
-      <div><h3>Sense</h3><p>Each tip smells three spots just ahead of it: left, straight and right.</p></div>
-    </li>
-    <li>
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 48 C24 36 30 28 42 22" fill="none" stroke="#d9cc48" stroke-width="2.4" stroke-linecap="round"/><path d="M42 22 l-7 .5 M42 22 l-3.5 6" stroke="#d9cc48" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="47" cy="18" rx="5" ry="3.2" transform="rotate(-25 47 18)" fill="#c7a86a"/></svg>
-      <div><h3>Turn</h3><p>It turns toward the strongest smell. Food and its own tubes smell good; its old slime trail smells bad.</p></div>
-    </li>
-    <li>
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 46 C22 40 30 36 40 30" fill="none" stroke="#d9cc48" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="M40 30 L50 24" stroke="#d9cc48" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 4"/><circle cx="40" cy="30" r="3.4" fill="#f4f0b0"/></svg>
-      <div><h3>Step and build</h3><p>It moves forward one step and lays down a little tube. If the spot ahead is too crowded, it stays put and turns somewhere random.</p></div>
-    </li>
-    <li>
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 40 C24 30 40 30 54 22" fill="none" stroke="#d9cc48" stroke-width="6" stroke-linecap="round"/><path d="M14 20 C24 22 32 18 44 12" fill="none" stroke="#d9cc48" stroke-width="2" stroke-linecap="round" opacity=".28"/></svg>
-      <div><h3>Fade</h3><p>Everything blurs a little and fades 5.5% each step. Busy tubes stay thick; abandoned ones disappear.</p></div>
-    </li>
-    <li>
-      <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="14" cy="46" rx="6" ry="4" fill="#c7a86a"/><ellipse cx="50" cy="18" rx="6" ry="4" fill="#c7a86a"/><path d="M18 43 C28 36 36 28 46 21" fill="none" stroke="#d9cc48" stroke-width="7" stroke-linecap="round"/></svg>
-      <div><h3>Feed and carry</h3><p>A tip that reaches food carries it back through the tubes, and tube it lays while carrying is thicker. Routes between food become the main veins.</p></div>
-    </li>
-    <li>
-      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 44 C22 38 30 34 38 30" fill="none" stroke="#d9cc48" stroke-width="3" stroke-linecap="round" opacity=".35" stroke-dasharray="3 3"/><circle cx="40" cy="29" r="3" fill="none" stroke="#ece5c9" opacity=".5"/><ellipse cx="48" cy="46" rx="6" ry="4" fill="#c7a86a"/><path d="M40 29 C44 34 46 38 47 42" fill="none" stroke="#ece5c9" stroke-width="1" stroke-dasharray="1 3"/></svg>
-      <div><h3>Give up</h3><p>A tip that searches too long without food withdraws into food the colony already holds, so dead-end branches thin away. One tip in five never gives up, and keeps the front exploring.</p></div>
-    </li>
+    <li><div><b>Sense</b><span>Each tip smells three spots ahead of it: left, straight and right.</span></div></li>
+    <li><div><b>Turn</b><span>It turns toward the strongest smell. Its own colony's trail smells good; other colonies' trails smell bad.</span></div></li>
+    <li><div><b>Move</b><span>It takes one step forward. The screen has no edges: leave one side, arrive on the other.</span></div></li>
+    <li><div><b>Leave a trail</b><span>It drops a little of its colony's chemical where it stands.</span></div></li>
+    <li><div><b>Spread and fade</b><span>Every trail blurs into its neighbours and fades a little each step.</span></div></li>
   </ol>
-  <p class="result">No tip knows the shape of the network. It emerges anyway.</p>
+  <p class="result">No tip knows the pattern. Each colony weaves its own network through the gaps the others leave.</p>
+
+  <h4>This pattern</h4>
+  <table id="params">
+    <thead><tr><th>Colony</th><th>Sensor angle</th><th>Reach</th><th>Turn</th><th>Fade</th></tr></thead>
+    <tbody></tbody>
+  </table>
 
   <h4>Try</h4>
   <dl>
-    <dt>Click</dt><dd>Drop an oat flake. Watch a tube reach it and connect it to the rest.</dd>
-    <dt>Hold</dt><dd>Start a new colony at that spot.</dd>
-    <dt>1 · 2 · 3</dt><dd>Agar plate, tree, leaf.</dd>
-    <dt>Space · R · H</dt><dd>Pause, start over, hide everything.</dd>
+    <dt>Drag</dt><dd>Stir the colonies. The holes you carve heal.</dd>
+    <dt>‹ ›</dt><dd>Step through numbered patterns. Each number always grows the same rules.</dd>
+    <dt>Space · R · H</dt><dd>Pause, start again, hide everything.</dd>
   </dl>
 
-  <h4>Reading the colours</h4>
-  <dl>
-    <dt>Deep yellow</dt><dd>Thick tubes carrying the most flow.</dd>
-    <dt>Pale cream</dt><dd>The advancing fan, before it resolves into tubes.</dd>
-    <dt>Grey film</dt><dd>Old slime trail: its memory of where it has already searched.</dd>
-  </dl>
+  <h4>The organism</h4>
+  <p class="note">For a version that behaves like the living cell, foraging for oat flakes on an agar plate,
+    see <a href="specimen/index.html">the specimen</a>.</p>
 
   <h4>After</h4>
   <ul class="refs">
-    <li>Nakagaki, Yamada &amp; Tóth (2000). Maze-solving by an amoeboid organism. <i>Nature</i>.</li>
-    <li>Tero et al. (2010). Rules for biologically inspired adaptive network design. <i>Science</i>.</li>
     <li>Jones (2010). Characteristics of pattern formation and evolution in approximations of Physarum transport networks. <i>Artificial Life</i>.</li>
-    <li>Jenson (2019). <i>Physarum</i>, the agent model as a drawing tool.</li>
+    <li>Jenson (2019). <i>Physarum</i>.</li>
+    <li>Fogleman. <i>physarum</i>, multi-species simulation in Go.</li>
     <li>Vira, P. <i>Slime Molds (Physarum)</i>, p5.js coding tutorial.</li>
-    <li>Reid et al. (2012). Slime mold uses an externalized spatial memory. <i>PNAS</i>.</li>
-    <li>Shiffman, <i>The Nature of Code</i>, 8.6: the recursive tree substrate.</li>
+    <li>Tero et al. (2010). Rules for biologically inspired adaptive network design. <i>Science</i>.</li>
   </ul>
   <p class="by">Nina Drummond · DESIGN 4197 AI, Design &amp; Creativity · Cornell, Fall 2026. Built with Claude Code.</p>
 </aside>
@@ -197,881 +185,311 @@
 <script>
 (() => {
 "use strict";
-const TAU = Math.PI * 2;
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-
-/* deterministic RNG so a substrate's artwork and its nutrient map line up */
-let _s = 1;
-const srand = s => { _s = s | 0; };
-const rnd = () => {
-  _s = (_s + 0x6D2B79F5) | 0;
-  let t = Math.imul(_s ^ (_s >>> 15), 1 | _s);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-
-/* ------------------------------------------------------------------ state */
-const cv = document.getElementById('c');
-const ctx = cv.getContext('2d', { alpha: false });
+const $ = s => document.querySelector(s);
+const cv = $('#c');
 const REC = new URLSearchParams(location.search).has('rec');
+if (REC) document.body.classList.add('rec');
 
-let W = 0, H = 0, GW = 0, GH = 0, SC = 2;          // SC = screen px per grid cell
-let trail, tmpb, occ, occb, slime, food, foodBase, mask, scent, scentTmp, crowd;
-let ntex, gtex, phi;                                // mottle, granule, streaming phase
-let gcv, gctx, gimg, gdat;                          // slime layer, at grid res
-let bcv, bctx;                                      // background artwork, at screen res
-let lcv, lctx;                                      // half-res copy: contact shadow
-let ocv, octx;                                      // oat flakes, drawn over the slime
+/* ------------------------------------------------------------ WebGL setup */
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: REC });
+if (!gl || !gl.getExtension('EXT_color_buffer_float')) {
+  document.body.insertAdjacentHTML('beforeend', `<div id="nogl"><div><h2>This needs a newer browser</h2>
+    <p>The simulation runs about a million agents on the graphics card, which needs WebGL 2 with float
+    textures. Try a recent Chrome, Edge, Firefox or Safari on a laptop. Meanwhile,
+    <a href="specimen/index.html">the specimen</a> runs anywhere.</p></div></div>`);
+  $('#dock').remove(); $('#hint').remove();
+  return;
+}
+gl.getExtension('EXT_float_blend');
 
-const MAX = 130000;
-const ax = new Float32Array(MAX), ay = new Float32Array(MAX), ah = new Float32Array(MAX);
-/* what each tip remembers: steps since it last touched food, how much nutrient it is
-   carrying back through the tubes, and how long it will search before withdrawing */
-const hunger = new Uint16Array(MAX), carry = new Float32Array(MAX), patience = new Uint16Array(MAX);
-for (let i = 0; i < MAX; i++) patience[i] = i % 5 === 0 ? 65535 : 520 + Math.random() * 700 | 0;
-let pop = 0, head = 0;
-let foodSpots = new Int32Array(0);       // nutrient-rich cells, for recolonisation
-let sites = [];                          // inoculation points
+function shader(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src);
+  return s;
+}
+function program(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); }
+  return { p, u };
+}
 
-/* Parameters carry their biological names. The agents are the sensing tips of
-   one syncytial plasmodium: each samples the field ahead-left / ahead / ahead-right
-   (Jones 2010), steers up the gradient, and lays down tube. Tubes carrying flux
-   thicken and unused ones decay (Tero, Kobayashi & Nakagaki 2007). */
-const P = {
-  senseDist: 6.6,      // sensor offset from the tip, in cells
-  senseAng: 0.42,      // sensor angle, radians
-  turn: 0.52,          // rotation per step
-  speed: 0.92,         // tip advance, cells/step
-  deposit: 0.28,       // tube reinforcement per visit
-  decay: 0.945,        // tube decay in the absence of flux
-  foodW: 6.5,          // chemotactic weight on nutrient
-  slimeW: 1.5,         // avoidance of its own extracellular slime (Reid 2012)
-  scentW: 3.0,         // pull of the faint, short-range scent around food
-  crowd: 5,            // tips a site can hold before it counts as taken
-  gain: 0.78,          // density -> opacity
-  gloss: 0.55,         // wetness of the surface
-  stream: 1.0,         // amplitude of shuttle-streaming contraction
-  rate: 2,             // simulation steps per displayed frame
-  pop: 14000
-};
-let simT = 0;                                       // steps elapsed
+const FULL_VS = `#version 300 es
+const vec2 P[3] = vec2[3](vec2(-1.,-1.), vec2(3.,-1.), vec2(-1.,3.));
+out vec2 uv;
+void main(){ vec2 p = P[gl_VertexID]; uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 
-let paused = false, envId = 0;   // 0 = agar plate
-const mouse = { x: -1e4, y: -1e4, gx: -1e4, gy: -1e4, down: false, inside: false, pulse: 0 };
+/* one texel per tip: x, y, heading, colony */
+const UPDATE_FS = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform sampler2D uAgents, uTrail;
+uniform vec2 uRes;
+uniform float uSA[3], uSD[3], uRA[3], uSS[3];
+uniform mat3 uAttr;          // column s: how colony s weighs each trail
+uniform vec3 uPtr;           // pointer x, y (trail px) and strength
+uniform float uPtrR, uFrame;
+out vec4 o;
+float hash(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+float sense(vec2 pos, float a, int s){
+  vec2 q = pos + vec2(cos(a), sin(a)) * uSD[s];
+  vec3 t = texture(uTrail, q / uRes).rgb;
+  float v = dot(uAttr[s], t);
+  if (uPtr.z > 0.) { vec2 d = q - uPtr.xy; d -= uRes * round(d / uRes); v -= uPtr.z * exp(-dot(d, d) / (uPtrR * uPtrR)); }
+  return v;
+}
+void main(){
+  vec4 A = texelFetch(uAgents, ivec2(gl_FragCoord.xy), 0);
+  if (A.w < 0.) { o = A; return; }
+  int s = int(A.w + .5);
+  vec2 pos = A.xy; float h = A.z;
+  float sa = uSA[s], ra = uRA[s];
+  float f = sense(pos, h, s), l = sense(pos, h + sa, s), r = sense(pos, h - sa, s);
+  float rnd = hash(gl_FragCoord.xy + uFrame * .6180339);
+  if (f > l && f > r) { }
+  else if (f < l && f < r) h += rnd < .5 ? ra : -ra;
+  else if (l > r) h += ra;
+  else if (r > l) h -= ra;
+  pos += vec2(cos(h), sin(h)) * uSS[s];
+  pos = mod(pos, uRes);
+  o = vec4(pos, mod(h, 6.2831853), A.w);
+}`;
 
-/* ------------------------------------------------------------------ colour */
-/* Albedo sampled from photographs of living P. polycephalum plasmodia
-   (Wikimedia Commons). The organism is lemon-yellow: red and green are nearly
-   equal and blue is very low. It is not luminous - everything below is
-   reflectance, lit by a single key light. */
-const ALBEDO = [
-  [0.00, [228, 224, 172]],  // thinnest film: forward-scattering, pale cream
-  [0.16, [223, 216, 126]],
-  [0.36, [212, 203,  78]],
-  [0.58, [196, 186,  54]],  // ordinary vein yellow, ~(190,180,55) in photographs
-  [0.80, [172, 160,  40]],
-  [1.00, [146, 132,  30]]   // thick pigmented plasmodium: deeper, mustard
+/* every tip drops its colony's chemical: additive points into the trail map */
+const DEPOSIT_VS = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform sampler2D uAgents; uniform vec2 uRes; uniform int uAW; uniform float uDep[3];
+out vec3 c;
+void main(){
+  vec4 A = texelFetch(uAgents, ivec2(gl_VertexID % uAW, gl_VertexID / uAW), 0);
+  if (A.w < 0.) { gl_Position = vec4(2., 2., 0., 1.); c = vec3(0.); gl_PointSize = 1.; return; }
+  int s = int(A.w + .5);
+  c = vec3(s == 0, s == 1, s == 2) * uDep[s];
+  gl_Position = vec4((floor(A.xy) + .5) / uRes * 2. - 1., 0., 1.);
+  gl_PointSize = 1.;
+}`;
+const DEPOSIT_FS = `#version 300 es
+precision highp float; in vec3 c; out vec4 o; void main(){ o = vec4(c, 0.); }`;
+
+/* spread and fade: a 3x3 blur on a wrapped grid, then each colony's decay */
+const DIFFUSE_FS = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform sampler2D uTrail; uniform vec3 uKeep; uniform vec2 uRes;
+out vec4 o;
+void main(){
+  ivec2 c = ivec2(gl_FragCoord.xy), R = ivec2(uRes);
+  vec3 s = vec3(0.);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
+    s += texelFetch(uTrail, (c + ivec2(x, y) + R) % R, 0).rgb;
+  o = vec4(s / 9. * uKeep, 0.);
+}`;
+
+/* colour: each colony's trail is normalised, shaped by a gamma curve and laid
+   over the ground in order, so crossings glow and gaps stay dark */
+const RENDER_FS = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform sampler2D uTrail; uniform vec3 uGain, uCol[3], uBg; uniform float uGamma; uniform int uN;
+uniform vec2 uView;
+in vec2 uv; out vec4 o;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec3 t = texture(uTrail, uv).rgb * uGain;
+  vec3 w = pow(clamp(1. - exp(-t), 0., 1.), vec3(uGamma));
+  vec3 c = uBg;
+  c = mix(c, uCol[0], w.x);
+  if (uN > 1) c = mix(c, uCol[1], w.y);
+  if (uN > 2) c = mix(c, uCol[2], w.z);
+  vec2 q = uv - .5; c *= 1. - .38 * dot(q, q) * 1.6;           // soft vignette
+  c += (hash(uv * uView) - .5) / 255. * 2.;                   // grain, no banding
+  o = vec4(c, 1.);
+}`;
+
+const P_UPD = program(FULL_VS, UPDATE_FS);
+const P_DEP = program(DEPOSIT_VS, DEPOSIT_FS);
+const P_DIF = program(FULL_VS, DIFFUSE_FS);
+const P_REN = program(FULL_VS, RENDER_FS);
+const VAO = gl.createVertexArray();
+
+function tex(w, h, ifmt, fmt, type, filter, data) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, data || null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  return t;
+}
+function fbo(t) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; }
+
+/* ------------------------------------------------------------ patterns */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* palettes after fogleman's renders: a ground, then one colour per colony */
+const PALETTES = [
+  { name: 'Tidepool',  bg: '#070806', c: ['#1fb49f', '#e8dc4c', '#c9392c'] },
+  { name: 'Ember',     bg: '#1a0703', c: ['#d8452b', '#f4a13a', '#f7e6b8'] },
+  { name: 'Moss',      bg: '#040a07', c: ['#23b58f', '#b6e04a', '#f2a93b'] },
+  { name: 'Coral',     bg: '#0b0605', c: ['#ef6f3c', '#27c4b0', '#f3dd72'] },
+  { name: 'Marigold',  bg: '#2a0f02', c: ['#f28b1e', '#ffd253', '#8a2a0c'] },
+  { name: 'Lichen',    bg: '#0a0b06', c: ['#9fcf3f', '#e1b937', '#2f8f7c'] },
+  { name: 'Plasmodium',bg: '#060605', c: ['#d9cc48', '#f4eeb4', '#8f7f24'] },
+  { name: 'Kelp',      bg: '#020807', c: ['#16a38e', '#62e0a0', '#e8c54a'] }
 ];
-const SHEET = [244, 240, 176];      // advancing fan: pale, translucent
-let LUT = new Float32Array(256 * 3);
-function buildLUT() {
-  for (let i = 0; i < 256; i++) {
-    const t = i / 255;
-    let a = ALBEDO[0], b = ALBEDO[ALBEDO.length - 1];
-    for (let k = 0; k < ALBEDO.length - 1; k++) if (t >= ALBEDO[k][0] && t <= ALBEDO[k + 1][0]) { a = ALBEDO[k]; b = ALBEDO[k + 1]; break; }
-    const f = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
-    for (let c = 0; c < 3; c++) LUT[i * 3 + c] = a[1][c] + (b[1][c] - a[1][c]) * f;
-  }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+
+let W = 0, H = 0, AW = 1024, AH = 1, N = 0, scale = 1;
+let agents = [], trails = [], aF = [], tF = [], ai = 0, ti = 0;
+let cfg = null, patternNo = 1, frame = 0, paused = false;
+
+function makeConfig(no) {
+  const R = mulberry(no * 7919 + 17), rr = (a, b) => a + (b - a) * R();
+  const pal = PALETTES[(no - 1) % PALETTES.length];
+  const n = R() < .72 ? 3 : 2, k = scale;
+  const sp = [];
+  for (let s = 0; s < 3; s++) sp.push({
+    sa: rr(10, 100) * Math.PI / 180,           // sensor angle
+    sd: rr(4, 48) * k,                          // sensor reach
+    ra: rr(10, 90) * Math.PI / 180,            // rotation per step
+    ss: rr(.45, 1.8) * k,                       // step length
+    dep: rr(3, 7),                              // chemical left per step
+    fade: rr(.08, .45)                          // fraction lost per step
+  });
+  const attr = [];                              // column s: colony s's likes and dislikes
+  for (let s = 0; s < 3; s++) for (let t = 0; t < 3; t++) attr.push(s === t ? 1 : -rr(.25, 1.1));
+  const start = R();
+  return { no, n, sp, attr, pal, start: start < .8 ? 'field' : 'disc', gamma: rr(.6, .95) };
 }
 
-/* ------------------------------------------------------------------ sizing */
-function resize() {
-  const iw = Math.max(360, innerWidth || 1280), ih = Math.max(240, innerHeight || 720);
-  let dpr = Math.min(devicePixelRatio || 1, 1.75);
-  if (iw * dpr > 1900) dpr = 1900 / iw;                      // cap the backing store
-  W = REC ? 900 : Math.round(iw * dpr);
-  H = REC ? 560 : Math.round(ih * dpr);
-  if (W === cv.width && H === cv.height && trail) return;    // nothing actually changed
-  cv.width = W; cv.height = H;
+/* ------------------------------------------------------------ allocation */
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  const cw = REC ? 900 : innerWidth, ch = REC ? 560 : innerHeight;
+  cv.width = Math.round(cw * d); cv.height = Math.round(ch * d);
   if (REC) { cv.style.width = '900px'; cv.style.height = '560px'; }
+  /* the trail grid is close to CSS pixels, capped so a big screen stays smooth */
+  const cap = 1600 / Math.max(cw, ch);
+  const g = Math.min(1, cap);
+  W = Math.max(200, Math.round(cw * g)); H = Math.max(200, Math.round(ch * g));
+  scale = Math.min(W, H) / 800;
+  const small = Math.min(innerWidth, innerHeight) < 600;
+  N = Math.min(small ? 600000 : 1400000, Math.round(W * H * (small ? .6 : .95)));
+  AW = 1024; AH = Math.ceil(N / AW);
+  for (const t of [...agents, ...trails]) gl.deleteTexture(t);
+  for (const f of [...aF, ...tF]) gl.deleteFramebuffer(f);
+  agents = [0, 1].map(() => tex(AW, AH, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST));
+  trails = [0, 1].map(() => tex(W, H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR));
+  aF = agents.map(fbo); tF = trails.map(fbo);
+  $('#mTips').textContent = N >= 1e6 ? (N / 1e6).toFixed(1) + 'M' : Math.round(N / 1e3) + 'k';
+}
 
-  SC = Math.max(1.7, Math.sqrt((W * H) / 215000));
-  GW = Math.max(64, Math.round(W / SC));
-  GH = Math.max(64, Math.round(H / SC));
-  SC = W / GW;
-
-  const N = GW * GH;
-  trail = new Float32Array(N); tmpb = new Float32Array(N);
-  occ = new Float32Array(N); occb = new Float32Array(N); slime = new Float32Array(N);
-  food = new Float32Array(N); foodBase = new Float32Array(N); mask = new Uint8Array(N);
-  scent = new Float32Array(N); scentTmp = new Float32Array(N);
-  crowd = new Uint8Array(N);
-
-  ntex = new Float32Array(N);
-  for (let i = 0; i < N; i++) ntex[i] = Math.random();
-  for (let pass = 0; pass < 3; pass++) {                    // cheap value-noise mottling
-    for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) {
-      const i = y * GW + x;
-      ntex[i] = (ntex[i] * 2 + ntex[i - 1] + ntex[i + 1] + ntex[i - GW] + ntex[i + GW]) / 6;
+function seed() {
+  const R = mulberry(cfg.no * 31 + 5), data = new Float32Array(AW * AH * 4);
+  const cx = W / 2, cy = H / 2, m = Math.min(W, H);
+  for (let i = 0; i < AW * AH; i++) {
+    const o = i * 4;
+    if (i >= N) { data[o + 3] = -1; continue; }
+    const s = (R() * cfg.n) | 0;
+    let x, y, h = R() * Math.PI * 2;
+    if (cfg.start === 'field') { x = R() * W; y = R() * H; }
+    else if (cfg.start === 'disc') {
+      const a = R() * Math.PI * 2, r = Math.sqrt(R()) * m * .34;
+      x = cx + Math.cos(a) * r; y = cy + Math.sin(a) * r; h = a + Math.PI + (R() - .5) * .6;
+    } else {
+      const a = R() * Math.PI * 2, r = m * (.12 + .1 * s + R() * .05);
+      x = cx + Math.cos(a) * r; y = cy + Math.sin(a) * r; h = a + Math.PI / 2 * (s % 2 ? 1 : -1);
     }
+    data[o] = x; data[o + 1] = y; data[o + 2] = h; data[o + 3] = s;
   }
-  let nmin = 1, nmax = 0;
-  for (let i = 0; i < N; i++) { if (ntex[i] < nmin) nmin = ntex[i]; if (ntex[i] > nmax) nmax = ntex[i]; }
-  const nr = nmax - nmin || 1;
-  for (let i = 0; i < N; i++) ntex[i] = (ntex[i] - nmin) / nr;
-
-  gtex = new Float32Array(N);                               // fine granularity
-  for (let i = 0; i < N; i++) gtex[i] = Math.random();
-  for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) {
-    const i = y * GW + x;
-    gtex[i] = (gtex[i] * 3 + gtex[i - 1] + gtex[i + 1] + gtex[i - GW] + gtex[i + GW]) / 7;
-  }
-  phi = new Uint16Array(N);                                 // streaming phase offset
-  for (let i = 0; i < N; i++) phi[i] = (ntex[i] * 205 + gtex[i] * 60) | 0;
-
-  gcv = document.createElement('canvas'); gcv.width = GW; gcv.height = GH;
-  gctx = gcv.getContext('2d');
-  gimg = gctx.createImageData(GW, GH); gdat = gimg.data;
-
-  bcv = document.createElement('canvas'); bcv.width = W; bcv.height = H;
-  bctx = bcv.getContext('2d');
-
-  ocv = document.createElement('canvas'); ocv.width = W; ocv.height = H;
-  octx = ocv.getContext('2d');
-
-  lcv = document.createElement('canvas');
-  lcv.width = Math.max(32, GW >> 1); lcv.height = Math.max(32, GH >> 1);
-  lctx = lcv.getContext('2d');
-
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
-  loadEnv(envId);
+  gl.bindTexture(gl.TEXTURE_2D, agents[0]);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, AW, AH, gl.RGBA, gl.FLOAT, data);
+  ai = 0; ti = 0; frame = 0;
+  for (const f of tF) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
 }
 
-/* ------------------------------------------------------------------ agents */
-function inside(x, y) {
-  if (x < 1 || y < 1 || x >= GW - 1 || y >= GH - 1) return false;
-  return mask[(y | 0) * GW + (x | 0)] === 1;
+/* the first two dozen numbers are a curated order; after that, every number is new */
+const CURATED = [16, 24, 2, 9, 20, 13, 7, 14, 3, 15, 8, 11, 12, 5, 4, 6, 10, 17, 1, 19, 21, 23, 18, 22];
+function load(no) {
+  patternNo = Math.max(1, no);
+  cfg = makeConfig(patternNo <= CURATED.length ? CURATED[patternNo - 1] : patternNo + 100);
+  seed();
+  syncUI();
 }
 
-function spawn(n, cx, cy, spread, radial) {
-  for (let i = 0; i < n; i++) {
-    let x, y, tries = 0;
-    do {
-      const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * spread;
-      x = cx + Math.cos(a) * r; y = cy + Math.sin(a) * r;
-    } while (!inside(x, y) && ++tries < 12);
-    if (!inside(x, y)) continue;
-    const j = head; head = (head + 1) % Math.max(1, pop);
-    ax[j] = x; ay[j] = y; hunger[j] = 0; carry[j] = 0;
-    ah[j] = radial ? Math.atan2(y - cy, x - cx) + (Math.random() - .5) * .8 : Math.random() * TAU;
-  }
-}
-
-function setPop(n) {
-  n = Math.min(MAX, n | 0);
-  if (n > pop) for (let i = pop; i < n; i++) {     // new arrivals join the living colony
-    const j = pop > 0 ? (Math.random() * pop) | 0 : -1;
-    ax[i] = j >= 0 ? ax[j] : seedPt[0]; ay[i] = j >= 0 ? ay[j] : seedPt[1]; hunger[i] = 0; carry[i] = 0;
-    ah[i] = Math.random() * TAU;
-  }
-  pop = n; head = head % Math.max(1, pop);
-}
-
-/* the sensed field: its own tubes, plus chemoattractant, minus the
-   extracellular slime it has already laid down and prefers to avoid */
-function senseAt(x, y, a, ex) {
-  const sx = x + Math.cos(a) * P.senseDist, sy = y + Math.sin(a) * P.senseDist;
-  const ix = sx | 0, iy = sy | 0;
-  if (ix < 0 || iy < 0 || ix >= GW || iy >= GH) return -1;
-  const i = iy * GW + ix;
-  if (!mask[i]) return -0.6;
-  /* explorers, the tips at the advancing front, care less for existing tube, avoid
-     searched ground harder and follow the scent of food more closely */
-  if (ex) return trail[i] * 0.3 + food[i] * P.foodW + scent[i] * P.scentW * 1.8 - slime[i] * P.slimeW * 2.6;
-  return trail[i] + food[i] * P.foodW + scent[i] * P.scentW - slime[i] * P.slimeW;
-}
-
-function stepAgents() {
-  const sa = P.senseAng, tr = P.turn, sp = P.speed, dep = P.deposit;
-  /* who is standing where, rebuilt each step: a tip can only move into an empty site */
-  crowd.fill(0);
-  for (let i = 0; i < pop; i++) { const c = (ay[i] | 0) * GW + (ax[i] | 0); if (crowd[c] < 255) crowd[c]++; }
-  for (let i = 0; i < pop; i++) {
-    const x = ax[i], y = ay[i]; let a = ah[i];
-    const ex = patience[i] === 65535;
-    const f = senseAt(x, y, a, ex), l = senseAt(x, y, a - sa, ex), r = senseAt(x, y, a + sa, ex);
-    if (f >= l && f >= r) { /* hold course */ }
-    else if (f < l && f < r) a += (Math.random() < .5 ? -tr : tr);
-    else if (l > r) a -= tr;
-    else a += tr;
-    a += (Math.random() - .5) * .18;
-
-    let nx = x + Math.cos(a) * sp, ny = y + Math.sin(a) * sp;
-    if (!inside(nx, ny)) { ah[i] = Math.random() * TAU; continue; }
-    const from = (y | 0) * GW + (x | 0), idx = (ny | 0) * GW + (nx | 0);
-    /* crowding (after Jones 2010, who allows one tip per site): if the next site is full the tip stays put, lays nothing
-       and turns to a random heading. This pressure is what lets small loops contract
-       and new sprouts break across a gap, as in the living sheet */
-    if (idx !== from && crowd[idx] >= P.crowd) { ah[i] = Math.random() * TAU; continue; }
-    if (idx !== from) { crowd[from]--; crowd[idx]++; }
-    ax[i] = nx; ay[i] = ny; ah[i] = a;
-    /* a tip on food feeds, and then carries nutrient back through the network: tube laid
-       while carrying is thicker, so the routes between food sources become the main veins
-       (flow-reinforced tubes, after Tero et al. 2010) */
-    if (food[idx] > 0.25) { hunger[i] = 0; carry[i] = 1; if (foodBase[idx] > 0.02) foodBase[idx] *= 0.99993; }
-    else { if (hunger[i] < 65535) hunger[i]++; carry[i] *= 0.994; }
-    const d = dep * (0.22 + 1.5 * carry[i]);
-    if (trail[idx] < 5.2) trail[idx] += d;
-    occ[idx] += 1;                                        // sheet occupancy: the fan
-    if (slime[idx] < 1) slime[idx] += 0.005;              // extracellular slime track
-    /* a tip that has searched too long without food withdraws, and the colony's
-       cytoplasm re-emerges from food it already holds: dead-end branches thin and
-       collapse while the explorers (one tip in five) keep the front advancing */
-    if (hunger[i] > patience[i] && reachedN > 0) {
-      const c = reached[(Math.random() * reachedN) | 0];
-      ax[i] = (c % GW) + Math.random(); ay[i] = ((c / GW) | 0) + Math.random();
-      ah[i] = Math.random() * TAU; hunger[i] = 0; carry[i] = 1;
-    }
-  }
-}
-
-/* food cells the plasmodium has reached, refreshed every few steps */
-let reached = new Int32Array(0), reachedN = 0;
-function indexReached() {
-  if (reached.length < foodSpots.length) reached = new Int32Array(foodSpots.length);
-  reachedN = 0;
-  for (let k = 0; k < foodSpots.length; k++) { const c = foodSpots[k]; if (trail[c] > 0.25 && foodBase[c] > 0.05) reached[reachedN++] = c; }
-}
-
-/* oat flakes barely diffuse, so their scent is a faint halo a few millimetres wide;
-   it fades as the colony eats the flake */
-function blurInto(src, dst, tmp, r) {
-  const k = 1 / (2 * r + 1);
-  for (let y = 0; y < GH; y++) {
-    const o = y * GW; let acc = 0;
-    for (let x = -r; x <= r; x++) acc += src[o + Math.min(GW - 1, Math.max(0, x))];
-    for (let x = 0; x < GW; x++) {
-      tmp[o + x] = acc * k;
-      acc += src[o + Math.min(GW - 1, x + r + 1)] - src[o + Math.max(0, x - r)];
-    }
-  }
-  for (let x = 0; x < GW; x++) {
-    let acc = 0;
-    for (let y = -r; y <= r; y++) acc += tmp[Math.min(GH - 1, Math.max(0, y)) * GW + x];
-    for (let y = 0; y < GH; y++) {
-      dst[y * GW + x] = acc * k;
-      acc += tmp[Math.min(GH - 1, y + r + 1) * GW + x] - tmp[Math.max(0, y - r) * GW + x];
-    }
-  }
-}
-function updateScent() {
-  const r = Math.max(4, Math.round(Math.min(GW, GH) * .05));
-  blurInto(foodBase, scent, scentTmp, r);
-  blurInto(scent, scent, scentTmp, r);
-  let m = 0; for (let i = 0; i < scent.length; i++) if (scent[i] > m) m = scent[i];
-  if (m > 0) { const f = 1 / Math.max(m, 0.25); for (let i = 0; i < scent.length; i++) scent[i] *= f; }
-}
-
-/* diffuse + evaporate, and relax the nutrient field back toward the substrate */
-/* tube network relaxes and decays; the frontal sheet spreads and fades much
-   faster; the extracellular slime track persists far longer than either */
-function diffuse() {
-  const dec = P.decay;
-  for (let y = 0; y < GH; y++) {
-    const r = y * GW; let pt = trail[r], po = occ[r];
-    for (let x = 0; x < GW; x++) {
-      const i = r + x, ct = trail[i], co = occ[i];
-      const nt = x + 1 < GW ? trail[i + 1] : ct, no = x + 1 < GW ? occ[i + 1] : co;
-      tmpb[i] = ct * 0.44 + (pt + ct + ct + nt) * 0.14; pt = ct;
-      occb[i] = (po + co + co + no) * 0.25; po = co;
-    }
-  }
-  for (let x = 0; x < GW; x++) {
-    let pt = tmpb[x], po = occb[x];
-    for (let y = 0; y < GH; y++) {
-      const i = y * GW + x, ct = tmpb[i], co = occb[i];
-      const nt = y + 1 < GH ? tmpb[i + GW] : ct, no = y + 1 < GH ? occb[i + GW] : co;
-      const v = (ct * 0.44 + (pt + ct + ct + nt) * 0.14) * dec; pt = ct;
-      trail[i] = v < 1e-4 ? 0 : v;
-      const w = (po + co + co + no) * 0.25 * 0.80; po = co;
-      occ[i] = w < 1e-3 ? 0 : w;
-      if (slime[i] > 0) slime[i] *= 0.99955;
-      const fb = foodBase[i];
-      food[i] = fb + (food[i] - fb) * 0.978;
-    }
-  }
-  simT++;
-}
-
-/* ------------------------------------------------------------------ render */
-/* Reflectance model, not a glow: one key light from the upper left, a dim
-   cool ambient, wrap-around diffuse for the light that scatters through the
-   translucent plasmodium, and a broad low specular for the wet surface. */
-const Lx = -0.44, Ly = -0.58, Lz = 0.69;
-const Hx = -0.239, Hy = -0.315, Hz = 0.918;
-const AMB = 0.16, KEY = 0.97, WRAP = 0.17;
-
-let ALUT = new Float32Array(256);
-for (let i = 0; i < 256; i++) {
-  const u = (i / 255 - 0.10) / 0.34;                 // gone below 10% density
-  const e = u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
-  ALUT[i] = 255 * (0.30 + 0.70 * e) * (e > 0 ? 1 : 0);
-}
-
-/* tube thickness -> optical density, exponential rolloff */
-const DLUT = new Uint8Array(1024);
-function buildDLUT() {
-  for (let i = 0; i < 1024; i++) DLUT[i] = 255 * (1 - Math.exp(-(i / 32) * P.gain * 0.72));
-}
-function dens(v) { const i = (v * 32) | 0; return DLUT[i > 1023 ? 1023 : i]; }
-/* sheet occupancy -> optical density of the frontal fan */
-const SLUT = new Uint8Array(512);
-for (let i = 0; i < 512; i++) SLUT[i] = 255 * (1 - Math.exp(-(i / 6) * 0.06));
-function sdens(v) { const i = (v * 6) | 0; return SLUT[i > 511 ? 511 : i]; }
-
-const SIN = new Float32Array(256);
-for (let i = 0; i < 256; i++) SIN[i] = Math.sin(i / 256 * TAU);
-
-function shade() {
-  const gl = P.gloss, d = gdat, str = P.stream * 0.13;
-  /* shuttle streaming: cytoplasm reverses roughly every 100 s, and the tube
-     visibly thickens and thins with it (Kamiya 1959) */
-  const tph = (simT * 256 / STREAM_PERIOD) | 0;
-  for (let y = 1; y < GH - 1; y++) {
-    let i = y * GW + 1, o = i * 4;
-    for (let x = 1; x < GW - 1; x++, i++, o += 4) {
-      const tv = trail[i], ov = occ[i];
-      let dT = tv > 0.004 ? dens(tv) : 0;
-      const dS = ov > 0.01 ? sdens(ov) : 0;
-
-      if (dT < 26 && dS < 40) {                   // bare substrate, or a dry slime track
-        const sl = slime[i];
-        if (sl > 0.42) {
-          d[o] = 152; d[o + 1] = 150; d[o + 2] = 138;
-          d[o + 3] = Math.min(24, (sl - 0.42) * 42);
-        } else d[o + 3] = 0;
-        continue;
-      }
-
-      dT *= 1 + str * SIN[(phi[i] + tph) & 255];
-      if (dT > 255) dT = 255; else if (dT < 0) dT = 0;
-      const li = dT | 0, t = dT / 255;
-
-      /* surface normal from the tube field: tubes are round in section */
-      const ga = dens(trail[i - 1]), gb = dens(trail[i + 1]);
-      const gc = dens(trail[i - GW]), ge = dens(trail[i + GW]);
-      const gx = (gb - ga) * 0.030, gy = (ge - gc) * 0.030;
-      const inv = 1 / Math.sqrt(gx * gx + gy * gy + 1);
-      const nx = -gx * inv, ny = -gy * inv, nz = inv;
-
-      const ndl = nx * Lx + ny * Ly + nz * Lz;
-      let df = (ndl + WRAP) / (1 + WRAP); if (df < 0) df = 0;     // translucent wrap
-      let sd = nx * Hx + ny * Hy + nz * Hz; if (sd < 0) sd = 0;
-      const s2 = sd * sd, s4 = s2 * s2, s8 = s4 * s4;
-      const spec = s8 * s4 * gl * (0.35 + 0.65 * t) * 96;         // broad, wet, not sparkly
-
-      const lit = AMB + KEY * df;
-      const p3 = li * 3;
-      const gr = 1 - 0.34 * (gtex[i] - 0.5) * t;                  // granular plasmodium
-      let r = LUT[p3] * gr, g = LUT[p3 + 1] * gr, b = LUT[p3 + 2] * gr;
-
-      /* the fan only exists where the mould is present but has not yet
-         resolved into tube: high occupancy, low tube density */
-      const fan = dS > 0 ? Math.min(1, ((dS / 255) * 1.25 - t * 1.35) * (1.15 - slime[i])) : 0;
-      if (fan > 0) { r += (SHEET[0] - r) * fan; g += (SHEET[1] - g) * fan; b += (SHEET[2] - b) * fan; }
-      r = r * lit + spec; g = g * lit + spec * .97; b = b * lit + spec * .84;
-      d[o] = r > 255 ? 255 : r;
-      d[o + 1] = g > 255 ? 255 : g;
-      d[o + 2] = b > 255 ? 255 : b;
-      let al = ALUT[li];
-      if (fan > 0) { const sa = fan * 118; if (sa > al) al = sa; }
-      d[o + 3] = al;
-    }
-  }
-  gctx.putImageData(gimg, 0, 0);
-}
-const STREAM_PERIOD = 150;        // steps per streaming cycle (~100 s of real time)
-
-/* while a press is held, a thin ring fills: when it closes, a colony starts */
-function holdRing() {
-  const u = Math.max(W, H) / 900, x = mouse.x, y = mouse.y;
-  const p = Math.min(1, (performance.now() - holdStart) / HOLD_MS);
-  ctx.lineWidth = 1.4 * u; ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(236,229,201,.22)';
-  ctx.beginPath(); ctx.arc(x, y, 16 * u, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = 'rgba(217,204,72,.95)';
-  ctx.beginPath(); ctx.arc(x, y, 16 * u, -Math.PI / 2, -Math.PI / 2 + TAU * p); ctx.stroke();
-}
-function pulseRing() {
-  const u = Math.max(W, H) / 900, k = 1 - mouse.pulse;
-  ctx.strokeStyle = `rgba(236,229,201,${mouse.pulse * .5})`; ctx.lineWidth = 1 * u;
-  ctx.beginPath(); ctx.arc(mouse.x, mouse.y, (10 + 34 * k) * u, 0, TAU); ctx.stroke();
+/* ------------------------------------------------------------ simulation */
+const ptr = { x: 0, y: 0, on: false, s: 0 };
+function step() {
+  const sp = cfg.sp, U = P_UPD.u;
+  gl.bindVertexArray(VAO);
+  gl.disable(gl.BLEND);
+  // 1. sense, turn, move
+  gl.useProgram(P_UPD.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, aF[1 - ai]); gl.viewport(0, 0, AW, AH);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, agents[ai]); gl.uniform1i(U.uAgents, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trails[ti]); gl.uniform1i(U.uTrail, 1);
+  gl.uniform2f(U.uRes, W, H);
+  gl.uniform1fv(U.uSA, sp.map(s => s.sa)); gl.uniform1fv(U.uSD, sp.map(s => s.sd));
+  gl.uniform1fv(U.uRA, sp.map(s => s.ra)); gl.uniform1fv(U.uSS, sp.map(s => s.ss));
+  gl.uniformMatrix3fv(U.uAttr, false, cfg.attr);
+  gl.uniform3f(U.uPtr, ptr.x, ptr.y, ptr.s); gl.uniform1f(U.uPtrR, 46 * scale); gl.uniform1f(U.uFrame, frame);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  ai = 1 - ai;
+  // 2. leave a trail
+  gl.useProgram(P_DEP.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tF[ti]); gl.viewport(0, 0, W, H);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, agents[ai]);
+  gl.uniform1i(P_DEP.u.uAgents, 0); gl.uniform2f(P_DEP.u.uRes, W, H); gl.uniform1i(P_DEP.u.uAW, AW);
+  gl.uniform1fv(P_DEP.u.uDep, sp.map(s => s.dep));
+  gl.drawArrays(gl.POINTS, 0, N);
+  gl.disable(gl.BLEND);
+  // 3. spread and fade
+  gl.useProgram(P_DIF.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tF[1 - ti]);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trails[ti]);
+  gl.uniform1i(P_DIF.u.uTrail, 0); gl.uniform2f(P_DIF.u.uRes, W, H);
+  gl.uniform3f(P_DIF.u.uKeep, 1 - sp[0].fade, 1 - sp[1].fade, 1 - sp[2].fade);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  ti = 1 - ti;
+  frame++;
 }
 
 function render() {
-  if (!bcv || !bcv.width || !bcv.height || !gcv.width) return;   // mid-resize
-  shade();
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  ctx.drawImage(bcv, 0, 0);
-
-  lctx.clearRect(0, 0, lcv.width, lcv.height);
-  lctx.filter = 'blur(2.2px)';
-  lctx.drawImage(gcv, 0, 0, lcv.width, lcv.height);
-  lctx.filter = 'none';
-
-  ctx.globalAlpha = 0.40;                                 // contact shadow on the substrate
-  ctx.filter = 'brightness(0)';
-  ctx.drawImage(lcv, 0, 0, lcv.width, lcv.height, SC * 1.3, SC * 1.9, W, H);
-  ctx.filter = 'none'; ctx.globalAlpha = 1;
-
-  ctx.drawImage(gcv, 0, 0, GW, GH, 0, 0, W, H);
-  ctx.globalAlpha = 0.82; ctx.drawImage(ocv, 0, 0); ctx.globalAlpha = 1;   // engulfed, still visible
-
-  if (mouse.down && !holdFired && performance.now() - holdStart > 120) holdRing();
-  if (mouse.pulse > 0.02) pulseRing();
-  mouse.pulse *= 0.93;
+  const U = P_REN.u, pal = cfg.pal, sp = cfg.sp;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+  gl.useProgram(P_REN.p); gl.bindVertexArray(VAO);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trails[ti]); gl.uniform1i(U.uTrail, 0);
+  /* exposure from the steady state: a colony's mean trail is deposit × tips per cell ÷ fade;
+     tubes run several times that, so gain puts a typical tube near the top of the curve */
+  const per = N / cfg.n / (W * H);
+  gl.uniform3f(U.uGain, ...sp.map(s => 1 / (s.dep * per / s.fade * 3.4)));
+  gl.uniform3fv(U.uCol, [].concat(...pal.c.map(hex)));
+  gl.uniform3f(U.uBg, ...hex(pal.bg));
+  gl.uniform1f(U.uGamma, cfg.gamma); gl.uniform1i(U.uN, cfg.n);
+  gl.uniform2f(U.uView, cv.width, cv.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
-/* ------------------------------------------------------- substrate library */
-function rasterFood(draw, weight) {
-  const f = document.createElement('canvas'); f.width = GW; f.height = GH;
-  const c = f.getContext('2d');
-  c.fillStyle = '#000'; c.fillRect(0, 0, GW, GH);
-  draw(c, GW, GH);
-  const d = c.getImageData(0, 0, GW, GH).data;
-  for (let i = 0, n = GW * GH; i < n; i++) {
-    const v = (d[i * 4] / 255) * weight;
-    if (v > foodBase[i]) foodBase[i] = v;
-  }
-}
-
-/* --- 1. the recursive tree (Nature of Code, example 8.6) ----------------- */
-function treeSegs(w, h) {
-  srand(20260831);
-  const segs = [];
-  (function branch(x, y, ang, len, depth) {
-    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
-    segs.push([x, y, x2, y2, len, depth]);
-    if (len < h * 0.021 || depth > 9) return;
-    const n = rnd() < 0.14 ? 3 : 2;
-    for (let i = 0; i < n; i++) {
-      const spread = (i - (n - 1) / 2) * (0.46 + rnd() * 0.26);
-      branch(x2, y2, ang + spread + (rnd() - .5) * .14, len * (0.66 + rnd() * 0.11), depth + 1);
-    }
-  })(w * 0.5, h * 0.955, -Math.PI / 2, h * 0.232, 0);
-  return segs;
-}
-
-const PRESET_OATS = 7;
-const ENVS = [
-{ name: 'Agar plate', build() {
-    const R = Math.min(W, H) * .43, cx = W * .5, cy = H * .5;
-    bctx.fillStyle = '#05060a'; bctx.fillRect(0, 0, W, H);
-    srand(9); for (let i = 0; i < 2600; i++) {           // bench grain
-      const a = rnd() * .05; bctx.fillStyle = `rgba(180,180,200,${a})`;
-      bctx.fillRect(rnd() * W, rnd() * H, 1.2, 1.2);
-    }
-    bctx.save();
-    bctx.shadowColor = 'rgba(0,0,0,.9)'; bctx.shadowBlur = R * .3; bctx.shadowOffsetY = R * .06;
-    const ag = bctx.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
-    ag.addColorStop(0, '#11170f'); ag.addColorStop(.7, '#0a0f0a'); ag.addColorStop(1, '#060907');
-    bctx.fillStyle = ag; bctx.beginPath(); bctx.arc(cx, cy, R, 0, TAU); bctx.fill();
-    bctx.restore();
-    srand(4); for (let i = 0; i < 5000; i++) {           // agar speckle
-      const a = rnd() * TAU, r = Math.sqrt(rnd()) * R;
-      bctx.fillStyle = `rgba(150,190,140,${rnd() * .035})`;
-      bctx.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.3, 1.3);
-    }
-    bctx.lineWidth = Math.max(2, R * .018);              // glass rim
-    const rim = bctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-    rim.addColorStop(0, 'rgba(226,240,255,.55)'); rim.addColorStop(.4, 'rgba(150,175,200,.12)');
-    rim.addColorStop(.75, 'rgba(255,255,255,.30)'); rim.addColorStop(1, 'rgba(120,150,180,.10)');
-    bctx.strokeStyle = rim; bctx.beginPath(); bctx.arc(cx, cy, R, 0, TAU); bctx.stroke();
-    bctx.strokeStyle = 'rgba(255,255,255,.10)'; bctx.lineWidth = Math.max(1, R * .008);
-    bctx.beginPath(); bctx.arc(cx, cy, R * .965, 0, TAU); bctx.stroke();
-    bctx.strokeStyle = 'rgba(255,255,255,.5)'; bctx.lineWidth = Math.max(1.5, R * .012);
-    bctx.beginPath(); bctx.arc(cx, cy, R * .995, Math.PI * 1.06, Math.PI * 1.42); bctx.stroke();
-
-    srand(31); const oats = [];
-    for (let i = 0; i < PRESET_OATS; i++) {
-      const a = rnd() * TAU, r = (.22 + rnd() * .68) * R;
-      oats.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, a]);
-    }
-    for (const [ox, oy] of oats) drawOat(ox, oy, Math.min(W, H) * .026);   // rolled oat flakes
-    vignette();
-    rasterFood((c, w, h) => {
-      const RR = Math.min(w, h) * .43, ccx = w * .5, ccy = h * .5;
-      c.filter = 'blur(2px)'; srand(31);
-      for (let i = 0; i < PRESET_OATS; i++) {
-        const a = rnd() * TAU, r = (.22 + rnd() * .68) * RR;
-        const gx = ccx + Math.cos(a) * r, gy = ccy + Math.sin(a) * r;
-        const gr = c.createRadialGradient(gx, gy, 0, gx, gy, RR * .085);
-        gr.addColorStop(0, '#fff'); gr.addColorStop(.45, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        c.fillStyle = gr; c.beginPath(); c.arc(gx, gy, RR * .085, 0, TAU); c.fill();
-      }
-      c.filter = 'none';
-    }, 1.0);
-    const gr = Math.min(GW, GH) * .43 - 2, gcx = GW * .5, gcy = GH * .5;
-    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-      const dx = x - gcx, dy = y - gcy;
-      mask[y * GW + x] = dx * dx + dy * dy < gr * gr ? 1 : 0;
-    }
-    return { seed: [GW * .5, GH * .5, Math.min(GW, GH) * .05], pop: 22000, oats: PRESET_OATS };
-  }
-},
-{ name: 'Tree', build() {
-    /* --- artwork --- */
-    const g = bctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#080a11'); g.addColorStop(.55, '#06070c'); g.addColorStop(1, '#0a0906');
-    bctx.fillStyle = g; bctx.fillRect(0, 0, W, H);
-    const hz = bctx.createRadialGradient(W * .5, H * .78, 0, W * .5, H * .78, H * .75);
-    hz.addColorStop(0, 'rgba(74,58,28,.22)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
-    bctx.fillStyle = hz; bctx.fillRect(0, 0, W, H);
-
-    const segs = treeSegs(W, H);
-    bctx.lineCap = 'round';
-    bctx.filter = 'blur(' + (W / 420) + 'px)';          // distant, out-of-focus copy
-    bctx.globalAlpha = .5;
-    bctx.translate(W * .08, H * .02); bctx.scale(.72, .72);
-    for (const s of segs) { bctx.strokeStyle = '#14110d'; bctx.lineWidth = Math.max(1, s[4] * .19); bctx.beginPath(); bctx.moveTo(s[0], s[1]); bctx.lineTo(s[2], s[3]); bctx.stroke(); }
-    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.filter = 'none'; bctx.globalAlpha = 1;
-
-    for (const s of segs) {                              // bark body
-      bctx.strokeStyle = '#2a2116'; bctx.lineWidth = Math.max(1.1, s[4] * .21);
-      bctx.beginPath(); bctx.moveTo(s[0], s[1]); bctx.lineTo(s[2], s[3]); bctx.stroke();
-    }
-    for (const s of segs) {                              // rim light, upper-left
-      const w = Math.max(1.1, s[4] * .21);
-      bctx.strokeStyle = 'rgba(150,126,88,.5)'; bctx.lineWidth = Math.max(.6, w * .32);
-      bctx.beginPath(); bctx.moveTo(s[0] - w * .28, s[1] - w * .28); bctx.lineTo(s[2] - w * .28, s[3] - w * .28); bctx.stroke();
-    }
-    const soil = bctx.createLinearGradient(0, H * .88, 0, H);   // forest floor
-    soil.addColorStop(0, 'rgba(26,19,10,0)'); soil.addColorStop(.45, 'rgba(30,22,12,.85)');
-    soil.addColorStop(1, 'rgba(12,9,5,1)');
-    bctx.fillStyle = soil; bctx.fillRect(0, H * .88, W, H * .12);
-    srand(41); for (let i = 0; i < 2200; i++) {          // leaf litter
-      const y = H * .90 + Math.pow(rnd(), .7) * H * .1, x = rnd() * W;
-      bctx.fillStyle = `rgba(${44 + rnd() * 46 | 0},${32 + rnd() * 30 | 0},${16 + rnd() * 16 | 0},${rnd() * .55})`;
-      bctx.fillRect(x, y, rnd() * 8 + 1, rnd() * 2.6 + .6);
-    }
-    srand(77); for (let i = 0; i < 900; i++) {           // spore dust
-      const x = rnd() * W, y = rnd() * H, a = rnd() * .09;
-      bctx.fillStyle = `rgba(255,222,150,${a})`;
-      bctx.beginPath(); bctx.arc(x, y, rnd() * 1.5 + .3, 0, TAU); bctx.fill();
-    }
-    vignette();
-    /* --- nutrient field --- */
-    rasterFood((c, w, h) => {
-      const sg = treeSegs(w, h);
-      c.filter = 'blur(1.5px)'; c.lineCap = 'round';
-      for (const s of sg) {
-        c.strokeStyle = s[5] > 6 ? '#fff' : '#c8c8c8';
-        c.lineWidth = Math.max(1.1, s[4] * .16);
-        c.beginPath(); c.moveTo(s[0], s[1]); c.lineTo(s[2], s[3]); c.stroke();
-      }
-      for (const s of sg) if (s[5] >= 8) { c.fillStyle = '#fff'; c.beginPath(); c.arc(s[2], s[3], 1.8, 0, TAU); c.fill(); }
-      c.filter = 'none';
-    }, 1.0);
-    mask.fill(1);
-    return { seed: [GW * .5, GH * .90, GW * .022], pop: 15000 };
-  }
-},
-{ name: 'Leaf', build() {
-    const G = leafGeom(W, H);
-    const g = bctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#070a09'); g.addColorStop(.5, '#050707'); g.addColorStop(1, '#080605');
-    bctx.fillStyle = g; bctx.fillRect(0, 0, W, H);
-    srand(3); for (let i = 0; i < 4200; i++) {          // wet stone / soil grain
-      const x = rnd() * W, y = rnd() * H;
-      bctx.fillStyle = `rgba(${90 + rnd() * 70 | 0},${86 + rnd() * 60 | 0},${74 + rnd() * 50 | 0},${rnd() * .06})`;
-      bctx.fillRect(x, y, rnd() * 2.4 + .5, rnd() * 2.4 + .5);
-    }
-    bctx.save();
-    bctx.shadowColor = 'rgba(0,0,0,.85)'; bctx.shadowBlur = W * .02; bctx.shadowOffsetY = W * .006;
-    outline(bctx, G);
-    const lg = bctx.createLinearGradient(G.bx, G.by, G.tx, G.ty);
-    lg.addColorStop(0, '#1a1207'); lg.addColorStop(.45, '#241a0b'); lg.addColorStop(1, '#120d06');
-    bctx.fillStyle = lg; bctx.fill();
-    bctx.restore();
-
-    bctx.save(); outline(bctx, G); bctx.clip();
-    srand(19); for (let i = 0; i < 1500; i++) {         // blotchy decay
-      const x = rnd() * W, y = rnd() * H, r = rnd() * W * .012 + 1;
-      bctx.fillStyle = rnd() < .5
-        ? `rgba(${70 + rnd() * 50 | 0},${52 + rnd() * 40 | 0},${20 + rnd() * 20 | 0},${rnd() * .10})`
-        : `rgba(8,6,3,${rnd() * .38})`;
-      bctx.beginPath(); bctx.arc(x, y, r, 0, TAU); bctx.fill();
-    }
-    for (const v of G.veins) {                          // pale veins in the leaf tissue
-      bctx.strokeStyle = `rgba(206,186,136,${.13 + .26 * v.o})`;
-      bctx.lineWidth = Math.max(.7, v.w * 1.35); stroke(bctx, v.pts);
-      bctx.strokeStyle = `rgba(20,15,7,${.20 * v.o})`;
-      bctx.lineWidth = Math.max(.5, v.w * .6);
-      bctx.save(); bctx.translate(v.w * .9, v.w * .9); stroke(bctx, v.pts); bctx.restore();
-    }
-    srand(55); for (let i = 0; i < 7; i++) {            // holes eaten through
-      const t = .2 + rnd() * .7, side = rnd() < .5 ? 1 : -1;
-      const c = G.C(t), wdt = G.wid(t) * (.45 + rnd() * .5);
-      const x = c[0] + G.px * side * wdt, y = c[1] + G.py * side * wdt, r = W * (.006 + rnd() * .016);
-      bctx.fillStyle = '#040604'; bctx.beginPath(); bctx.ellipse(x, y, r, r * (.6 + rnd() * .6), rnd() * TAU, 0, TAU); bctx.fill();
-      bctx.strokeStyle = 'rgba(90,70,34,.35)'; bctx.lineWidth = 1.4; bctx.stroke();
-    }
-    bctx.restore();
-    outline(bctx, G);
-    bctx.strokeStyle = 'rgba(150,130,86,.30)'; bctx.lineWidth = Math.max(1, W * .0012); bctx.stroke();
-    vignette();
-
-    rasterFood((c, w, h) => {
-      const g2 = leafGeom(w, h);
-      c.filter = 'blur(1.5px)';
-      for (const v of g2.veins) {
-        c.strokeStyle = `rgba(255,255,255,${.42 + .58 * v.o})`;
-        c.lineWidth = Math.max(1, v.w * .85); stroke(c, v.pts);
-      }
-      c.filter = 'none';
-    }, 1.0);
-    mask.fill(1);
-    return { seed: [GW * .14, GH * .86, Math.min(GW, GH) * .035], pop: 16000 };
-  }
-}];
-
-/* a leaf: midrib, secondary veins leaving it at a decreasing angle, and
-   tertiary veins off those — another branching recursion for the mold to eat */
-function leafGeom(w, h) {
-  srand(4242);
-  const bx = w * .15, by = h * .85, tx = w * .85, ty = h * .17;
-  const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
-  const px = -Math.sin(ang), py = Math.cos(ang);
-  const HW = L * .195;
-  const arc = t => Math.sin(t * Math.PI) * L * .075;
-  const C = t => [bx + dx * t + px * arc(t), by + dy * t + py * arc(t)];
-  const wid = t => Math.pow(Math.sin(Math.pow(Math.min(1, t / .995), .72) * Math.PI), .72) * HW;
-
-  const veins = [];
-  const mid = []; for (let i = 0; i <= 30; i++) mid.push(C(i / 30));
-  veins.push({ pts: mid, w: Math.max(2, L * .009), o: 1 });
-
-  for (let i = 0; i < 17; i++) {
-    const t = .05 + i * .054, side = i % 2 ? 1 : -1;
-    if (t > .95) break;
-    const th = 1.02 - .34 * t, len = wid(t) * (.92 + rnd() * .12);
-    const st = C(t); let a = ang + side * th, x = st[0], y = st[1];
-    const pts = [[x, y]]; const N = 7;
-    for (let k = 0; k < N; k++) {
-      a -= side * .052; x += Math.cos(a) * len / N; y += Math.sin(a) * len / N; pts.push([x, y]);
-    }
-    veins.push({ pts, w: Math.max(1.2, L * .0042 * (1 - .4 * t)), o: .72 });
-    for (let j = 2; j < N; j += 2) {                    // tertiary veins
-      let a2 = a + side * (.55 + rnd() * .35), x2 = pts[j][0], y2 = pts[j][1];
-      const l2 = len * (.22 + rnd() * .2), p2 = [[x2, y2]];
-      for (let k = 0; k < 4; k++) { a2 -= side * .06; x2 += Math.cos(a2) * l2 / 4; y2 += Math.sin(a2) * l2 / 4; p2.push([x2, y2]); }
-      veins.push({ pts: p2, w: Math.max(.8, L * .0022), o: .40 });
-    }
-  }
-  return { bx, by, tx, ty, px, py, C, wid, veins, L, ang };
-}
-function stroke(c, pts) {
-  c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
-  c.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
-  c.stroke();
-}
-function outline(c, G) {
-  c.beginPath();
-  for (let i = 0; i <= 40; i++) { const t = i / 40, p = G.C(t), o = G.wid(t); const x = p[0] + G.px * o, y = p[1] + G.py * o; i ? c.lineTo(x, y) : c.moveTo(x, y); }
-  for (let i = 40; i >= 0; i--) { const t = i / 40, p = G.C(t), o = G.wid(t); c.lineTo(p[0] - G.px * o, p[1] - G.py * o); }
-  c.closePath();
-}
-
-
-function vignette() {
-  const v = bctx.createRadialGradient(W * .5, H * .48, Math.min(W, H) * .28, W * .5, H * .5, Math.max(W, H) * .78);
-  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.72)');
-  bctx.fillStyle = v; bctx.fillRect(0, 0, W, H);
-}
-
-let seedPt = [0, 0, 10];
-let userOats = [];                       // viewer's oat flakes, in 0..1 plate coordinates
-let presetOats = 0;
-
-/* a rolled oat flake, lit from the upper left like everything else on the bench */
-function drawOat(x, y, size) {
-  const n = 3 + (Math.random() * 3 | 0);
-  for (let k = 0; k < n; k++) {
-    const a = Math.random() * TAU, d = Math.random() * size * .45;
-    const w = size * (.38 + Math.random() * .28), h2 = w * (.55 + Math.random() * .3);
-    octx.save(); octx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); octx.rotate(Math.random() * TAU);
-    octx.shadowColor = 'rgba(0,0,0,.6)'; octx.shadowBlur = w * .5; octx.shadowOffsetY = w * .2;
-    octx.fillStyle = `rgb(${150 + Math.random() * 50 | 0},${120 + Math.random() * 40 | 0},${70 + Math.random() * 30 | 0})`;
-    octx.beginPath(); octx.ellipse(0, 0, w, h2, 0, 0, TAU); octx.fill();
-    octx.shadowColor = 'transparent';
-    octx.fillStyle = 'rgba(255,240,205,.35)';
-    octx.beginPath(); octx.ellipse(-w * .22, -h2 * .28, w * .45, h2 * .34, 0, 0, TAU); octx.fill();
-    octx.restore();
-  }
-}
-function oatFood(gx, gy) {
-  const r = Math.min(GW, GH) * .037, r2 = r * r;
-  for (let y = Math.max(0, gy - r | 0); y <= Math.min(GH - 1, gy + r | 0); y++)
-    for (let x = Math.max(0, gx - r | 0); x <= Math.min(GW - 1, gx + r | 0); x++) {
-      const dx = x - gx, dy = y - gy, d2 = dx * dx + dy * dy;
-      if (d2 > r2) continue;
-      const i = y * GW + x; if (!mask[i]) continue;
-      const v = Math.min(1, 1.35 * (1 - d2 / r2));
-      if (v > foodBase[i]) foodBase[i] = v;
-      if (v > food[i]) food[i] = v;
-    }
-}
-function indexFood() {
-  const spots = [];
-  for (let i = 0, n = GW * GH; i < n; i++) if (foodBase[i] > 0.34 && mask[i]) spots.push(i);
-  foodSpots = Int32Array.from(spots);
-}
-function placeOat(u, v) {
-  const gx = u * GW, gy = v * GH;
-  drawOat(u * W, v * H, Math.min(W, H) * .026);
-  oatFood(gx, gy);
-}
-function dropOat(gx, gy) {
-  if (!inside(gx, gy)) return;
-  userOats.push([gx / GW, gy / GH]);
-  placeOat(gx / GW, gy / GH);
-  indexFood(); updateScent(); mouse.pulse = 1; firstTouch(); syncUI();
-}
-function loadEnv(id, keepOats) {
-  if (id !== envId && !keepOats) userOats = [];
-  envId = id;
-  foodBase.fill(0); food.fill(0); trail.fill(0); occ.fill(0); slime.fill(0);
-  mask.fill(1); sites = []; simT = 0;
-  octx.clearRect(0, 0, W, H);
-  bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.filter = 'none'; bctx.globalAlpha = 1;
-  const r = ENVS[id].build();
-  seedPt = r.seed;
-  if (r.pop) P.pop = r.pop;                          // each substrate has its own scale
-  presetOats = r.oats || 0;
-  for (const [u, v] of userOats) placeOat(u, v);
-  food.set(foodBase);
-  indexFood(); updateScent(); reachedN = 0;
-  pop = 0; setPop(P.pop);
-  reseed();
-  if (typeof syncUI === 'function') syncUI();
-
-}
-
-function reseed() {
-  trail.fill(0); occ.fill(0); slime.fill(0); food.set(foodBase);
-  head = 0; simT = 0; sites = [[seedPt[0], seedPt[1]]];
-  spawn(pop, seedPt[0], seedPt[1], seedPt[2], false);
-}
-
-/* ------------------------------------------------------------------- input */
-function toGrid(e) {
-  const r = cv.getBoundingClientRect();
-  return [(e.clientX - r.left) * (GW / r.width), (e.clientY - r.top) * (GH / r.height)];
-}
-
-function feed(gx, gy, radius, amount, splat) {
-  const r = radius | 0, r2 = radius * radius;
-  const x0 = Math.max(0, (gx - r) | 0), x1 = Math.min(GW - 1, (gx + r) | 0);
-  const y0 = Math.max(0, (gy - r) | 0), y1 = Math.min(GH - 1, (gy + r) | 0);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const dx = x - gx, dy = y - gy, d2 = dx * dx + dy * dy;
-    if (d2 > r2) continue;
-    const i = y * GW + x; if (!mask[i]) continue;
-    const f = 1 - d2 / r2;
-    const v = amount * f * f;
-    if (food[i] < v) food[i] = v;
-    if (splat) trail[i] += splat * f * f;
-  }
-}
-
-/* Holding a press inoculates: a fresh plasmodium is placed on the substrate there and
-   grows outward from that point, the way a culture is started from a sclerotium
-   or a plug of agar. */
-function inoculate(gx, gy) {
-  if (!inside(gx, gy)) return;
-  sites.push([gx, gy]);
-  feed(gx, gy, 13, 1.9, 0);
-  const r2 = 16;
-  for (let y = Math.max(0, gy - 5 | 0); y <= Math.min(GH - 1, gy + 5 | 0); y++)
-    for (let x = Math.max(0, gx - 5 | 0); x <= Math.min(GW - 1, gx + 5 | 0); x++) {
-      const dx = x - gx, dy = y - gy, d2 = dx * dx + dy * dy;
-      if (d2 < r2 && mask[y * GW + x]) trail[y * GW + x] += 2.6 * (1 - d2 / r2);
-    }
-  spawn(Math.min(pop, 2600), gx, gy, 2.6, true);
-  mouse.pulse = 1;
-}
-
-const HOLD_MS = 480;
-let holdTimer = 0, holdStart = 0, holdFired = false, downAt = [0, 0];
-cv.addEventListener('pointermove', e => {
-  const [gx, gy] = toGrid(e);
-  const r = cv.getBoundingClientRect();
-  mouse.x = (e.clientX - r.left) * (W / r.width); mouse.y = (e.clientY - r.top) * (H / r.height);
-  mouse.inside = true; mouse.gx = gx; mouse.gy = gy;
-  if (mouse.down && !holdFired && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 12) {
-    clearTimeout(holdTimer); mouse.down = false;                       // a drag is not a hold
-  }
-});
-cv.addEventListener('pointerdown', e => {
-  cv.setPointerCapture(e.pointerId);
-  const [gx, gy] = toGrid(e);
-  const r = cv.getBoundingClientRect();
-  mouse.x = (e.clientX - r.left) * (W / r.width); mouse.y = (e.clientY - r.top) * (H / r.height);
-  mouse.down = true; mouse.inside = true; mouse.gx = gx; mouse.gy = gy;
-  downAt = [e.clientX, e.clientY]; holdFired = false; holdStart = performance.now();
-  clearTimeout(holdTimer);
-  holdTimer = setTimeout(() => {
-    if (!mouse.down) return;
-    holdFired = true; inoculate(mouse.gx, mouse.gy); firstTouch(); syncUI();
-  }, HOLD_MS);
-});
-cv.addEventListener('pointerup', () => {
-  clearTimeout(holdTimer);
-  if (mouse.down && !holdFired) dropOat(mouse.gx, mouse.gy);
-  mouse.down = false;
-});
-cv.addEventListener('pointercancel', () => { clearTimeout(holdTimer); mouse.down = false; });
-cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') mouse.inside = false; });
-
-addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
-  if (e.key === ' ') { paused = !paused; syncUI(); e.preventDefault(); }
-  else if (e.key === 'r' || e.key === 'R') restart();
-  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('clean');
-  else if (e.key === 'Escape') setSheet(false);
-  else if (e.key >= '1' && e.key <= '3') loadEnv(+e.key - 1);
-  wake();
-});
-const relayout = () => { clearTimeout(window._rt); window._rt = setTimeout(resize, 180); };
-addEventListener('resize', relayout);
-document.addEventListener('visibilitychange', relayout);
-
-/* ---------------------------------------------------------------------- UI */
-const $ = s => document.querySelector(s);
-ENVS.forEach((e, i) => {
-  const b = document.createElement('button');
-  b.textContent = e.name; b.onclick = () => loadEnv(i);
-  $('#envs').appendChild(b);
-});
-
-const PAUSE_SVG = $('#bPause').innerHTML;
-const PLAY_SVG = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8a.5.5 0 0 0 .76.43l7-4.4a.5.5 0 0 0 0-.86l-7-4.4A.5.5 0 0 0 3 1.6z"/></svg>';
+/* ------------------------------------------------------------ interface */
+const PAUSE = '<svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1.5" width="2.6" height="9" rx=".6"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6"/></svg>';
+const PLAY = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.6v8.8a.5.5 0 0 0 .76.43l7-4.4a.5.5 0 0 0 0-.86l-7-4.4A.5.5 0 0 0 3 1.6z"/></svg>';
+const deg = r => Math.round(r * 180 / Math.PI) + '°';
 function syncUI() {
-  document.querySelectorAll('#envs button').forEach((b, i) => b.setAttribute('aria-pressed', i === envId));
-  $('#bPause').innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
+  $('#bPause').innerHTML = paused ? PLAY : PAUSE;
   $('#bPause').setAttribute('aria-label', paused ? 'Play' : 'Pause');
-  $('#mPlate').textContent = ENVS[envId].name;
-  const oats = presetOats + userOats.length, cols = Math.max(1, sites.length);
-  $('#mOats').textContent = oats;
-  $('#mOats').parentNode.lastChild.textContent = oats === 1 ? ' oat flake' : ' oat flakes';
-  $('#mCol').textContent = cols;
-  $('#mCol').parentNode.lastChild.textContent = cols === 1 ? ' colony' : ' colonies';
+  $('#dNum').textContent = 'No. ' + patternNo;
+  $('#mName').textContent = cfg.pal.name + ' · ' + cfg.n + ' colonies';
+  $('#swatches').innerHTML = cfg.pal.c.slice(0, cfg.n).map(c => `<i style="background:${c}"></i>`).join('');
+  $('#params tbody').innerHTML = cfg.sp.slice(0, cfg.n).map((s, i) =>
+    `<tr><td><i style="background:${cfg.pal.c[i]}"></i>${i + 1}</td><td>${deg(s.sa)}</td><td>${(s.sd / scale).toFixed(0)} px</td><td>${deg(s.ra)}</td><td>${Math.round(s.fade * 100)}%</td></tr>`).join('');
 }
-function restart() { userOats = []; loadEnv(envId, true); }
+$('#bPrev').onclick = () => load(patternNo - 1);
+$('#bNext').onclick = () => load(patternNo + 1);
 $('#bPause').onclick = () => { paused = !paused; syncUI(); };
-$('#bReset').onclick = restart;
-
+$('#bReset').onclick = () => { seed(); };
 function setSheet(open) {
   document.body.classList.toggle('sheet', open);
   $('#bHow').setAttribute('aria-expanded', open);
@@ -1081,87 +499,64 @@ function setSheet(open) {
 $('#bHow').onclick = () => setSheet(!document.body.classList.contains('sheet'));
 $('#bClose').onclick = () => setSheet(false);
 
-/* the interface steps back while the organism is left alone */
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.key === ' ') { paused = !paused; syncUI(); e.preventDefault(); }
+  else if (e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') load(patternNo + 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') load(patternNo - 1);
+  else if (e.key === 'r' || e.key === 'R') seed();
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('clean');
+  else if (e.key === 'Escape') setSheet(false);
+  wake();
+});
+
+/* dragging stirs: tips near the pointer read a strong repellent there */
+function toTrail(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (1 - (e.clientY - r.top) / r.height) * H]; }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.on = true; [ptr.x, ptr.y] = toTrail(e); gone(); });
+cv.addEventListener('pointermove', e => { if (ptr.on) [ptr.x, ptr.y] = toTrail(e); });
+addEventListener('pointerup', () => { ptr.on = false; });
+cv.addEventListener('pointercancel', () => { ptr.on = false; });
+
 let idleTimer = 0;
 function wake() {
-  document.body.classList.remove('idle');
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => {
-    if (!document.body.classList.contains('sheet')) document.body.classList.add('idle');
-  }, 3800);
+  document.body.classList.remove('idle'); clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (!document.body.classList.contains('sheet')) document.body.classList.add('idle'); }, 3800);
 }
 ['pointermove', 'pointerdown', 'touchstart'].forEach(ev => addEventListener(ev, wake, { passive: true }));
-let touched = false;
-function firstTouch() {
-  if (touched) return; touched = true;
-  $('#hint').classList.add('gone');
-}
-setTimeout(() => $('#hint')?.classList.add('gone'), 16000);
+function gone() { $('#hint')?.classList.add('gone'); }
+setTimeout(gone, 14000);
 
-window.__slime = { P, step, render, get pop() { return pop; }, loadEnv, reseed, inoculate, dropOat, feed,
-  get f() { return { trail, occ, slime, food, GW, GH, simT }; } };
+let rt = 0;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); seed(); }, 200); });
 
-/* -------------------------------------------------------------------- loop */
-let last = performance.now(), fps = 0, frames = 0, acc = 0;
-function step() {
-  stepAgents(); diffuse();
-  if (simT % 12 === 0) indexReached();
-  if (simT % 240 === 0) updateScent();
-}
+/* ------------------------------------------------------------ loop */
+size();
+load(1);
+wake();
+window.__physarum = { step, render, load, get cfg() { return cfg; }, get N() { return N; },
+  set paused(v) { paused = v; syncUI(); }, snap() { render(); return cv.toDataURL('image/jpeg', .9); } };
 
-function loop(t) {
+function loop() {
   requestAnimationFrame(loop);
-  const dt = t - last; last = t; acc += dt; frames++;
-  if (acc > 400) {
-    fps = frames * 1000 / acc; acc = 0; frames = 0;
-  }
-  if (!paused) for (let k = 0; k < P.rate; k++) step();
+  ptr.s += ((ptr.on ? 3 : 0) - ptr.s) * .25;
+  if (!paused) { step(); step(); }
   render();
 }
-
-buildLUT();
-buildDLUT();
-resize();
-syncUI();
-wake();
 if (!REC) requestAnimationFrame(loop);
 
-/* ------------------------------------------------- scripted capture (GIF) */
-if (REC) {
-  document.body.classList.add('rec');
-  const WP = [                                   // x, y, drop-an-oat-on-arrival, frames
-    [.50, .50, 0, 20], [.37, .30, 1, 20], [.64, .24, 1, 22], [.70, .62, 1, 22],
-    [.40, .76, 1, 22], [.30, .55, 1, 22], [.50, .50, 0, 40]
-  ];
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const FRAMES = 150, SUB = 3;
-  let leg = 0, legT = 0;
-
-  function scripted() {
-    if (leg >= WP.length - 1) return;
-    const a = WP[leg], b = WP[leg + 1];
-    const t = ease(legT / b[3]);
-    const nx = a[0] + (b[0] - a[0]) * t, ny = a[1] + (b[1] - a[1]) * t;
-    const gx = nx * GW, gy = ny * GH;
-    mouse.x = nx * W; mouse.y = ny * H;
-    if (++legT > b[3]) { legT = 0; leg++; if (b[2]) dropOat(gx, gy); }
+/* ------------------------------------------------ scripted capture (GIF) */
+if (REC) (async () => {
+  const no = +(new URLSearchParams(location.search).get('n') || 1);
+  load(no);
+  for (let i = 0; i < 40; i++) step();
+  for (let f = 0; f < 150; f++) {
+    for (let s = 0; s < 4; s++) step();
+    render();
+    await fetch('/frame', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ i: f, data: cv.toDataURL('image/png') }) });
   }
-
-  (async () => {
-    for (let i = 0; i < 90; i++) step();               // a young colony, just spreading from the centre
-    for (let f = 0; f < FRAMES; f++) {
-      scripted();
-      for (let s = 0; s < SUB; s++) step();
-      render();
-      await fetch('/frame', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ i: f, data: cv.toDataURL('image/png') })
-      });
-    }
-    window.__recDone = true;
-    document.title = 'CAPTURE-DONE';
-  })();
-}
+  window.__recDone = true; document.title = 'CAPTURE-DONE';
+})();
 })();
 </script>
 </body>
