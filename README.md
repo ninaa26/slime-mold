@@ -8,14 +8,15 @@ Drop an oat flake and every colony races to it, crowds it and eats it away.
 
 **Try it:** https://ninaa26.github.io/slime-mold/
 
-![Pattern No. 1: a teal colony's walls close into cells, then oat flakes land and the veins reorganise into stars converging on each one](slime-mold.gif)
+![Pattern No. 1: a teal colony's walls close into cells, then a line of oat flakes lands and the colonies pull their veins into a road along it](slime-mold.gif)
 
 ## Play
 
 | | |
 |---|---|
 | **Click** | Drop an oat flake. The colonies compete for it and eat it away. |
-| **Drag** | Stir the colonies. The holes you carve heal. |
+| **Drag** | Lay a line of oat flakes. The colonies build a road along it. |
+| **Shift-drag** | Stir the colonies. The holes you carve heal. |
 | **‹ ›** or **← →** | Step through numbered patterns. Each number always grows the same rules. |
 | **Space · R · H** | Pause, start the pattern again, hide everything. |
 
@@ -75,7 +76,7 @@ retract (after Tero et al. 2010). The first prototype is kept in [`prototype/`](
 | `index.html` | The colonies, on the GPU. |
 | `specimen/index.html` | The foraging organism, on the CPU. |
 | `prototype/` | The first version. |
-| `slime-mold.gif` | Teaser loop of pattern No. 1, with oat flakes dropped in. |
+| `slime-mold.gif` | Teaser loop of pattern No. 1, with a line of oat flakes dropped in. |
 | `tools/capture_server.py` | Serves the repo and saves frames the page posts back. |
 | `tools/make_gif.py` | Builds a GIF from those frames on one palette. |
 

@@ -129,7 +129,7 @@
   <div class="meta"><span id="swatches"></span><span id="mName">—</span><span><b id="mTips">0</b> tips</span><span><b id="mOats">0</b> oats</span></div>
 </div>
 
-<div id="hint">Click to drop an oat flake<small>drag to stir · ‹ › for a new pattern</small></div>
+<div id="hint">Click to drop an oat flake<small>drag to lay a line · shift-drag to stir</small></div>
 
 <nav id="dock" class="chrome" aria-label="Controls">
   <button id="bPrev" class="ico" aria-label="Previous pattern" title="Previous pattern (←)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button>
@@ -167,7 +167,8 @@
   <h4>Try</h4>
   <dl>
     <dt>Click</dt><dd>Drop an oat flake and watch the colonies compete for it.</dd>
-    <dt>Drag</dt><dd>Stir the colonies. The holes you carve heal.</dd>
+    <dt>Drag</dt><dd>Lay a line of oat flakes. The colonies build a road along it.</dd>
+    <dt>Shift-drag</dt><dd>Stir the colonies. The holes you carve heal.</dd>
     <dt>‹ ›</dt><dd>Step through numbered patterns. Each number always grows the same rules.</dd>
     <dt>Space · R · H</dt><dd>Pause, start again, hide everything.</dd>
   </dl>
@@ -235,7 +236,7 @@ uniform vec2 uRes;
 uniform float uSA[3], uSD[3], uRA[3], uSS[3];
 uniform mat3 uAttr;          // column s: how colony s weighs each trail
 uniform float uFoodW, uFoodR; // pull and reach of oat scent, the same for every colony
-uniform vec4 uOat[32]; uniform int uOatN;
+uniform vec4 uOat[64]; uniform int uOatN;
 uniform vec3 uPtr;           // pointer x, y (trail px) and strength
 uniform float uPtrR, uFrame;
 out vec4 o;
@@ -245,7 +246,8 @@ float sense(vec2 pos, float a, int s){
   float v = dot(uAttr[s], texture(uTrail, q / uRes).rgb);
   for (int i = 0; i < uOatN; i++) {             // each flake's scent, a wide soft halo
     vec2 d = q - uOat[i].xy; d -= uRes * round(d / uRes);
-    v += uFoodW * uOat[i].z * exp(-dot(d, d) / (uFoodR * uFoodR));
+    float d2 = dot(d, d) / (uFoodR * uFoodR);
+    if (d2 < 9.) v += uFoodW * uOat[i].z * exp(-d2);
   }
   if (uPtr.z > 0.) { vec2 d = q - uPtr.xy; d -= uRes * round(d / uRes); v -= uPtr.z * exp(-dot(d, d) / (uPtrR * uPtrR)); }
   return v;
@@ -434,31 +436,77 @@ function load(no) {
 }
 
 /* ------------------------------------------------------------ simulation */
-const ptr = { x: 0, y: 0, on: false, s: 0, moved: false, sx: 0, sy: 0 };
+const ptr = { x: 0, y: 0, on: false, s: 0, mode: 'oat', lx: 0, ly: 0 };
 /* oat flakes: trail-space position, how much is left, and a look of their own */
 let oats = [];
-const MAX_OATS = 32;
+const MAX_OATS = 64;
 const ocv = $('#oats'), octx = ocv.getContext('2d');
 const readBuf = new Float32Array(4);
+/* rolled oat flakes, drawn once as a small set of sprites: an irregular flattened oval,
+   toasted at the rim and pale in the middle, with fine ridges along its length where it
+   was pressed, a few specks of bran, a soft highlight and a thin paler edge */
+const OAT_PX = 96, OAT_SPRITES = (() => {
+  const out = [];
+  for (let n = 0; n < 12; n++) {
+    const R = mulberry(9001 + n * 131), c = document.createElement('canvas');
+    c.width = c.height = OAT_PX * 2; const g = c.getContext('2d');
+    const a = OAT_PX * (.74 + R() * .14), b = a * (.68 + R() * .2);
+    const toast = R();                                            // pale flake ... well toasted
+    const wob = [R(), R(), R(), R()].map(v => v * 6.283), notch = R() < .45 ? R() * 6.283 : -9;
+    const edge = t => {
+      let r = a * b / Math.sqrt((b * Math.cos(t)) ** 2 + (a * Math.sin(t)) ** 2);
+      r *= 1 + .06 * Math.sin(3 * t + wob[0]) + .04 * Math.sin(5 * t + wob[1]) + .025 * Math.sin(11 * t + wob[2])
+             + .018 * Math.sin(23 * t + wob[3]);                          // ragged, torn rim
+      const dn = Math.abs(Math.atan2(Math.sin(t - notch), Math.cos(t - notch)));
+      if (dn < .35) r *= 1 - .16 * (1 - dn / .35);                 // a broken bite out of the rim
+      return r;
+    };
+    g.translate(OAT_PX, OAT_PX);
+    const path = () => { g.beginPath(); for (let i = 0; i <= 96; i++) { const t = i / 96 * 6.283, r = edge(t); i ? g.lineTo(Math.cos(t) * r, Math.sin(t) * r) : g.moveTo(Math.cos(t) * r, Math.sin(t) * r); } g.closePath(); };
+    path();
+    const base = g.createRadialGradient(-a * .15, -b * .2, b * .1, 0, 0, a * 1.05);
+    const mixc = (p, q) => p.map((v, i) => Math.round(v + (q[i] - v) * toast));
+    const c0 = mixc([240, 226, 190], [226, 198, 146]), c1 = mixc([222, 200, 150], [196, 158, 98]), c2 = mixc([176, 140, 88], [140, 98, 50]);
+    base.addColorStop(0, `rgb(${c0})`); base.addColorStop(.55, `rgb(${c1})`); base.addColorStop(1, `rgb(${c2})`);
+    g.fillStyle = base; g.fill();
+    g.save(); path(); g.clip();
+    g.rotate((R() - .5) * .5);                                      // the roller's pressing angle
+    for (let i = 0; i < 26; i++) {                                  // pressed ridges along the grain
+      const y = -b + (i + R() * .6) / 26 * 2 * b, bend = (R() - .5) * b * .25;
+      g.strokeStyle = i % 2 ? `rgba(120,86,44,${.10 + R() * .12})` : `rgba(255,246,220,${.08 + R() * .1})`;
+      g.lineWidth = OAT_PX * (.012 + R() * .018);
+      g.beginPath(); g.moveTo(-a * 1.1, y); g.quadraticCurveTo(0, y + bend, a * 1.1, y + bend * .3); g.stroke();
+    }
+    for (let i = 0; i < 40; i++) {                                  // bran specks
+      const t = R() * 6.283, r = Math.sqrt(R()) * .85;
+      g.fillStyle = `rgba(${96 + R() * 40 | 0},${64 + R() * 30 | 0},${30 + R() * 20 | 0},${.25 + R() * .35})`;
+      g.beginPath(); g.ellipse(Math.cos(t) * a * r, Math.sin(t) * b * r, OAT_PX * (.008 + R() * .014), OAT_PX * (.005 + R() * .008), R() * 3, 0, 6.283); g.fill();
+    }
+    g.setTransform(1, 0, 0, 1, OAT_PX, OAT_PX);
+    const hi = g.createRadialGradient(-a * .3, -b * .35, 0, -a * .3, -b * .35, a * .7);
+    hi.addColorStop(0, 'rgba(255,250,235,.38)'); hi.addColorStop(1, 'rgba(255,250,235,0)');
+    g.fillStyle = hi; g.fillRect(-a, -b, 2 * a, 2 * b);
+    g.restore();
+    path(); g.lineWidth = OAT_PX * .035; g.strokeStyle = 'rgba(245,230,196,.55)'; g.stroke();   // thin translucent edge
+    path(); g.lineWidth = OAT_PX * .012; g.strokeStyle = 'rgba(118,84,44,.55)'; g.stroke();
+    out.push(c);
+  }
+  return out;
+})();
+
 function drawOats() {
-  const k = ocv.width / W;
+  const k = ocv.width / W, base = Math.min(ocv.width, ocv.height) * .03;
   octx.clearRect(0, 0, ocv.width, ocv.height);
   for (const o of oats) {
-    const x = o.x * k, y = (H - o.y) * k, size = Math.min(ocv.width, ocv.height) * .034 * (.4 + .6 * o.amt);
-    octx.globalAlpha = .35 + .6 * o.amt;
-    const R = mulberry(o.look);
-    for (let j = 0; j < 4; j++) {
-      const a = R() * 6.283, d = R() * size * .45, w = size * (.38 + R() * .28), h = w * (.55 + R() * .3);
-      octx.save(); octx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); octx.rotate(R() * 6.283);
-      octx.shadowColor = 'rgba(0,0,0,.65)'; octx.shadowBlur = w * .6; octx.shadowOffsetY = w * .2;
-      octx.fillStyle = `rgb(${160 + R() * 45 | 0},${128 + R() * 36 | 0},${76 + R() * 28 | 0})`;
-      octx.beginPath(); octx.ellipse(0, 0, w, h, 0, 0, 6.283); octx.fill();
-      octx.shadowColor = 'transparent'; octx.fillStyle = 'rgba(255,242,210,.38)';
-      octx.beginPath(); octx.ellipse(-w * .22, -h * .28, w * .45, h * .34, 0, 0, 6.283); octx.fill();
-      octx.restore();
-    }
+    const x = o.x * k, y = (H - o.y) * k, sz = base * (.8 + (o.look % 97) / 97 * .45) * (.35 + .65 * o.amt) / OAT_PX;
+    const spr = OAT_SPRITES[o.look % OAT_SPRITES.length];
+    octx.save();
+    octx.translate(x, y); octx.rotate((o.look % 628) / 100); octx.scale(sz, sz);
+    octx.globalAlpha = .4 + .6 * o.amt;
+    octx.shadowColor = 'rgba(0,0,0,.72)'; octx.shadowBlur = base * .35; octx.shadowOffsetY = base * .12;
+    octx.drawImage(spr, -OAT_PX, -OAT_PX);
+    octx.restore();
   }
-  octx.globalAlpha = 1;
   $('#mOats').textContent = oats.length;
 }
 function composite(type, q) {
@@ -588,12 +636,27 @@ addEventListener('keydown', e => {
   wake();
 });
 
-/* dragging stirs: tips near the pointer read a strong repellent there */
+/* a click drops an oat flake and a drag lays a line of them; shift-drag stirs instead,
+   and tips near the pointer then read a strong repellent there */
 function toTrail(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (1 - (e.clientY - r.top) / r.height) * H]; }
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.on = true; ptr.moved = false; ptr.sx = e.clientX; ptr.sy = e.clientY; [ptr.x, ptr.y] = toTrail(e); });
-cv.addEventListener('pointermove', e => { if (!ptr.on) return; [ptr.x, ptr.y] = toTrail(e);
-  if (Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy) > 8) { ptr.moved = true; gone(); } });
-cv.addEventListener('pointerup', () => { if (ptr.on && !ptr.moved) dropOat(ptr.x, ptr.y); ptr.on = false; });
+const OAT_GAP = 30;                                      // css px between flakes in a line
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  ptr.on = true; ptr.mode = e.shiftKey ? 'stir' : 'oat'; ptr.lx = e.clientX; ptr.ly = e.clientY;
+  [ptr.x, ptr.y] = toTrail(e);
+  if (ptr.mode === 'oat') dropOat(ptr.x, ptr.y); else gone();
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptr.on) return;
+  [ptr.x, ptr.y] = toTrail(e);
+  if (ptr.mode !== 'oat') return;
+  let dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly, d = Math.hypot(dx, dy);
+  while (d >= OAT_GAP) {                                 // evenly spaced even on a fast drag
+    ptr.lx += dx / d * OAT_GAP; ptr.ly += dy / d * OAT_GAP;
+    dropOat(...toTrail({ clientX: ptr.lx, clientY: ptr.ly }));
+    dx = e.clientX - ptr.lx; dy = e.clientY - ptr.ly; d = Math.hypot(dx, dy);
+  }
+});
 addEventListener('pointerup', () => { ptr.on = false; });
 cv.addEventListener('pointercancel', () => { ptr.on = false; });
 
@@ -618,7 +681,7 @@ window.__physarum = { step, render, load, get cfg() { return cfg; }, get N() { r
 
 function loop() {
   requestAnimationFrame(loop);
-  ptr.s += ((ptr.on && ptr.moved ? 3 : 0) - ptr.s) * .25;
+  ptr.s += ((ptr.on && ptr.mode === 'stir' ? 3 : 0) - ptr.s) * .25;
   if (!paused) { step(); step(); }
   render();
 }
@@ -630,9 +693,10 @@ if (REC) (async () => {
   load(no);
   for (let i = 0; i < 40; i++) step();
   for (let f = 0; f < 150; f++) {
-    if (f === 30) dropOat(W * .3, H * .6);
-    if (f === 55) dropOat(W * .7, H * .35);
-    if (f === 80) dropOat(W * .52, H * .78);
+    if (f === 30) for (let i = 0; i < 14; i++) {        // a line of flakes, as if dragged
+      const t = i / 13; dropOat(W * (.22 + .56 * t), H * (.42 + .22 * Math.sin(t * Math.PI)));
+    }
+    if (f === 70) dropOat(W * .78, H * .78);
     for (let s = 0; s < 4; s++) step();
     await fetch('/frame', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ i: f, data: composite('image/png') }) });
