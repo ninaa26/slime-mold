@@ -30,6 +30,8 @@
     font-family:var(--sans);-webkit-font-smoothing:antialiased}
   canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;cursor:grab;touch-action:none}
   canvas#c:active{cursor:grabbing}
+  canvas#oats{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2}
+  body.rec canvas#oats{width:900px;height:560px}
   button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
   button:focus-visible,a:focus-visible{outline:1px solid var(--accent);outline-offset:3px;border-radius:3px}
   a{color:inherit}
@@ -120,13 +122,14 @@
 </head>
 <body>
 <canvas id="c" aria-label="A live simulation of slime mould colonies forming networks across the screen"></canvas>
+<canvas id="oats" aria-hidden="true"></canvas>
 
 <div id="label">
   <h1>Physarum</h1>
-  <div class="meta"><span id="swatches"></span><span id="mName">—</span><span><b id="mTips">0</b> tips</span></div>
+  <div class="meta"><span id="swatches"></span><span id="mName">—</span><span><b id="mTips">0</b> tips</span><span><b id="mOats">0</b> oats</span></div>
 </div>
 
-<div id="hint">Drag to stir it<small>‹ › for a new pattern</small></div>
+<div id="hint">Click to drop an oat flake<small>drag to stir · ‹ › for a new pattern</small></div>
 
 <nav id="dock" class="chrome" aria-label="Controls">
   <button id="bPrev" class="ico" aria-label="Previous pattern" title="Previous pattern (←)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button>
@@ -151,6 +154,7 @@
     <li><div><b>Move</b><span>It takes one step forward. The screen has no edges: leave one side, arrive on the other.</span></div></li>
     <li><div><b>Leave a trail</b><span>It drops a little of its colony's chemical where it stands.</span></div></li>
     <li><div><b>Spread and fade</b><span>Every trail blurs into its neighbours and fades a little each step.</span></div></li>
+    <li><div><b>Food</b><span>Oat flakes give off a scent every colony follows. The colonies race to a flake, crowd it and eat it away, then their networks relax.</span></div></li>
   </ol>
   <p class="result">No tip knows the pattern. Each colony weaves its own network through the gaps the others leave.</p>
 
@@ -162,6 +166,7 @@
 
   <h4>Try</h4>
   <dl>
+    <dt>Click</dt><dd>Drop an oat flake and watch the colonies compete for it.</dd>
     <dt>Drag</dt><dd>Stir the colonies. The holes you carve heal.</dd>
     <dt>‹ ›</dt><dd>Step through numbered patterns. Each number always grows the same rules.</dd>
     <dt>Space · R · H</dt><dd>Pause, start again, hide everything.</dd>
@@ -229,14 +234,19 @@ uniform sampler2D uAgents, uTrail;
 uniform vec2 uRes;
 uniform float uSA[3], uSD[3], uRA[3], uSS[3];
 uniform mat3 uAttr;          // column s: how colony s weighs each trail
+uniform float uFoodW, uFoodR; // pull and reach of oat scent, the same for every colony
+uniform vec4 uOat[32]; uniform int uOatN;
 uniform vec3 uPtr;           // pointer x, y (trail px) and strength
 uniform float uPtrR, uFrame;
 out vec4 o;
 float hash(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 float sense(vec2 pos, float a, int s){
   vec2 q = pos + vec2(cos(a), sin(a)) * uSD[s];
-  vec3 t = texture(uTrail, q / uRes).rgb;
-  float v = dot(uAttr[s], t);
+  float v = dot(uAttr[s], texture(uTrail, q / uRes).rgb);
+  for (int i = 0; i < uOatN; i++) {             // each flake's scent, a wide soft halo
+    vec2 d = q - uOat[i].xy; d -= uRes * round(d / uRes);
+    v += uFoodW * uOat[i].z * exp(-dot(d, d) / (uFoodR * uFoodR));
+  }
   if (uPtr.z > 0.) { vec2 d = q - uPtr.xy; d -= uRes * round(d / uRes); v -= uPtr.z * exp(-dot(d, d) / (uPtrR * uPtrR)); }
   return v;
 }
@@ -280,10 +290,10 @@ uniform sampler2D uTrail; uniform vec3 uKeep; uniform vec2 uRes;
 out vec4 o;
 void main(){
   ivec2 c = ivec2(gl_FragCoord.xy), R = ivec2(uRes);
-  vec3 s = vec3(0.);
+  vec4 s = vec4(0.);
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
-    s += texelFetch(uTrail, (c + ivec2(x, y) + R) % R, 0).rgb;
-  o = vec4(s / 9. * uKeep, 0.);
+    s += texelFetch(uTrail, (c + ivec2(x, y) + R) % R, 0);
+  o = vec4(s.rgb / 9. * uKeep, 0.);
 }`;
 
 /* colour: each colony's trail is normalised, shaped by a gamma curve and laid
@@ -310,6 +320,7 @@ const P_UPD = program(FULL_VS, UPDATE_FS);
 const P_DEP = program(DEPOSIT_VS, DEPOSIT_FS);
 const P_DIF = program(FULL_VS, DIFFUSE_FS);
 const P_REN = program(FULL_VS, RENDER_FS);
+
 const VAO = gl.createVertexArray();
 
 function tex(w, h, ifmt, fmt, type, filter, data) {
@@ -383,6 +394,8 @@ function size() {
   agents = [0, 1].map(() => tex(AW, AH, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST));
   trails = [0, 1].map(() => tex(W, H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR));
   aF = agents.map(fbo); tF = trails.map(fbo);
+  ocv.width = cv.width; ocv.height = cv.height;
+  if (REC) { ocv.style.width = '900px'; ocv.style.height = '560px'; }
   $('#mTips').textContent = N >= 1e6 ? (N / 1e6).toFixed(1) + 'M' : Math.round(N / 1e3) + 'k';
 }
 
@@ -407,6 +420,7 @@ function seed() {
   gl.bindTexture(gl.TEXTURE_2D, agents[0]);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, AW, AH, gl.RGBA, gl.FLOAT, data);
   ai = 0; ti = 0; frame = 0;
+  oats = []; drawOats();
   for (const f of tF) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
 }
 
@@ -420,7 +434,66 @@ function load(no) {
 }
 
 /* ------------------------------------------------------------ simulation */
-const ptr = { x: 0, y: 0, on: false, s: 0 };
+const ptr = { x: 0, y: 0, on: false, s: 0, moved: false, sx: 0, sy: 0 };
+/* oat flakes: trail-space position, how much is left, and a look of their own */
+let oats = [];
+const MAX_OATS = 32;
+const ocv = $('#oats'), octx = ocv.getContext('2d');
+const readBuf = new Float32Array(4);
+function drawOats() {
+  const k = ocv.width / W;
+  octx.clearRect(0, 0, ocv.width, ocv.height);
+  for (const o of oats) {
+    const x = o.x * k, y = (H - o.y) * k, size = Math.min(ocv.width, ocv.height) * .034 * (.4 + .6 * o.amt);
+    octx.globalAlpha = .35 + .6 * o.amt;
+    const R = mulberry(o.look);
+    for (let j = 0; j < 4; j++) {
+      const a = R() * 6.283, d = R() * size * .45, w = size * (.38 + R() * .28), h = w * (.55 + R() * .3);
+      octx.save(); octx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); octx.rotate(R() * 6.283);
+      octx.shadowColor = 'rgba(0,0,0,.65)'; octx.shadowBlur = w * .6; octx.shadowOffsetY = w * .2;
+      octx.fillStyle = `rgb(${160 + R() * 45 | 0},${128 + R() * 36 | 0},${76 + R() * 28 | 0})`;
+      octx.beginPath(); octx.ellipse(0, 0, w, h, 0, 0, 6.283); octx.fill();
+      octx.shadowColor = 'transparent'; octx.fillStyle = 'rgba(255,242,210,.38)';
+      octx.beginPath(); octx.ellipse(-w * .22, -h * .28, w * .45, h * .34, 0, 0, 6.283); octx.fill();
+      octx.restore();
+    }
+  }
+  octx.globalAlpha = 1;
+  $('#mOats').textContent = oats.length;
+}
+function composite(type, q) {
+  render();
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  const x = c.getContext('2d'); x.drawImage(cv, 0, 0); x.drawImage(ocv, 0, 0);
+  return c.toDataURL(type, q);
+}
+function dropOat(x, y) {
+  if (oats.length >= MAX_OATS) oats.shift();
+  oats.push({ x, y, amt: 1, look: (Math.random() * 1e9) | 0 });
+  drawOats(); gone();
+}
+/* a flake is eaten where the colonies pile onto it: every few steps, read the trail under
+   each flake and shrink it by how crowded it is compared with an ordinary tube */
+function eat() {
+  if (!oats.length) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, tF[ti]);
+  const per = N / cfg.n / (W * H);
+  const tube = cfg.sp.slice(0, cfg.n).reduce((a, s) => a + s.dep * per / s.fade, 0) * 2.5;
+  let changed = false;
+  for (const o of oats) {
+    gl.readPixels(o.x | 0, o.y | 0, 1, 1, gl.RGBA, gl.FLOAT, readBuf);
+    const crowd = (readBuf[0] + readBuf[1] + readBuf[2]) / tube;
+    if (crowd > .6) { o.amt -= .012 * Math.min(3, crowd); changed = true; }
+  }
+  const before = oats.length;
+  oats = oats.filter(o => o.amt > 0.02);
+  if (changed || oats.length !== before) drawOats();
+}
+/* scent strength scaled to each pattern's own trail levels, so food matters in every pattern */
+function foodW() {
+  const per = N / cfg.n / (W * H);
+  return Math.max(...cfg.sp.slice(0, cfg.n).map(s => s.dep * per / s.fade)) * 7;
+}
 function step() {
   const sp = cfg.sp, U = P_UPD.u;
   gl.bindVertexArray(VAO);
@@ -434,6 +507,10 @@ function step() {
   gl.uniform1fv(U.uSA, sp.map(s => s.sa)); gl.uniform1fv(U.uSD, sp.map(s => s.sd));
   gl.uniform1fv(U.uRA, sp.map(s => s.ra)); gl.uniform1fv(U.uSS, sp.map(s => s.ss));
   gl.uniformMatrix3fv(U.uAttr, false, cfg.attr);
+  gl.uniform1f(U.uFoodW, foodW()); gl.uniform1f(U.uFoodR, 150 * scale);
+  const oa = new Float32Array(MAX_OATS * 4);
+  oats.forEach((o, i) => oa.set([o.x, o.y, o.amt, 0], i * 4));
+  gl.uniform4fv(U.uOat, oa); gl.uniform1i(U.uOatN, oats.length);
   gl.uniform3f(U.uPtr, ptr.x, ptr.y, ptr.s); gl.uniform1f(U.uPtrR, 46 * scale); gl.uniform1f(U.uFrame, frame);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   ai = 1 - ai;
@@ -455,6 +532,7 @@ function step() {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   ti = 1 - ti;
   frame++;
+  if (frame % 8 === 0) eat();
 }
 
 function render() {
@@ -512,8 +590,10 @@ addEventListener('keydown', e => {
 
 /* dragging stirs: tips near the pointer read a strong repellent there */
 function toTrail(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (1 - (e.clientY - r.top) / r.height) * H]; }
-cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.on = true; [ptr.x, ptr.y] = toTrail(e); gone(); });
-cv.addEventListener('pointermove', e => { if (ptr.on) [ptr.x, ptr.y] = toTrail(e); });
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.on = true; ptr.moved = false; ptr.sx = e.clientX; ptr.sy = e.clientY; [ptr.x, ptr.y] = toTrail(e); });
+cv.addEventListener('pointermove', e => { if (!ptr.on) return; [ptr.x, ptr.y] = toTrail(e);
+  if (Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy) > 8) { ptr.moved = true; gone(); } });
+cv.addEventListener('pointerup', () => { if (ptr.on && !ptr.moved) dropOat(ptr.x, ptr.y); ptr.on = false; });
 addEventListener('pointerup', () => { ptr.on = false; });
 cv.addEventListener('pointercancel', () => { ptr.on = false; });
 
@@ -534,11 +614,11 @@ size();
 load(1);
 wake();
 window.__physarum = { step, render, load, get cfg() { return cfg; }, get N() { return N; },
-  set paused(v) { paused = v; syncUI(); }, snap() { render(); return cv.toDataURL('image/jpeg', .9); } };
+  set paused(v) { paused = v; syncUI(); }, dropOat, get oats() { return oats; }, get W() { return W; }, get H() { return H; }, snap() { return composite('image/jpeg', .9); } };
 
 function loop() {
   requestAnimationFrame(loop);
-  ptr.s += ((ptr.on ? 3 : 0) - ptr.s) * .25;
+  ptr.s += ((ptr.on && ptr.moved ? 3 : 0) - ptr.s) * .25;
   if (!paused) { step(); step(); }
   render();
 }
@@ -550,10 +630,12 @@ if (REC) (async () => {
   load(no);
   for (let i = 0; i < 40; i++) step();
   for (let f = 0; f < 150; f++) {
+    if (f === 30) dropOat(W * .3, H * .6);
+    if (f === 55) dropOat(W * .7, H * .35);
+    if (f === 80) dropOat(W * .52, H * .78);
     for (let s = 0; s < 4; s++) step();
-    render();
     await fetch('/frame', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ i: f, data: cv.toDataURL('image/png') }) });
+      body: JSON.stringify({ i: f, data: composite('image/png') }) });
   }
   window.__recDone = true; document.title = 'CAPTURE-DONE';
 })();
