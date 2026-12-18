@@ -1,87 +1,59 @@
-# Physarum: a slime mould on a recursive tree
+# Physarum
 
-**DESIGN 4197 · Final Project 1 · Nina**
+**DESIGN 4197 · Final Project 1 · Nina Drummond**
 
 **▶ Live site:** https://ninaa26.github.io/slime-mold/
+**The specimen** (a single, lifelike colony on a recursive tree): https://ninaa26.github.io/slime-mold/specimen/
 
-![A yellow slime mould spreading up a recursive tree and resolving into a network of tubes](slime-mold.gif)
+![Slime mould colonies build a road along a line of oat flakes](physarum.gif)
 
-## Thesis
-A slime mould has no brain, no plan and no view of the whole. It still designs a transport network that links food with close to the shortest tubes. I gave it a designed form to work on: the recursive tree from *The Nature of Code* (8.6), which is itself a few rules repeated. **Two rule systems meet here.** The tree's branching rules make the playing field, and the mould's local rules redraw it as a network of its own. The question is how much of what we call design can come from feedback alone, without intent.
+*Physarum polycephalum*, a slime mould, is one cell with millions of nuclei and no nervous system, yet it builds efficient networks between food. Here about a million sensing tips, split into rival colonies, each follow the same six rules. Every colour is a colony.
 
 ## The rules, in plain language
-Thousands of sensing tips belong to one cell. Each tip only knows what is right in front of it:
-
-1. **Sense and steer.** Each tip smells three points ahead (left, centre and right) and turns toward the strongest smell.
-2. **Lay tube.** Where it steps, it leaves trail, more on food than on bare ground, so paths that get used get stronger.
-3. **Forget.** Every trail spreads and fades a little each step, so tubes nobody uses disappear.
-4. **Avoid where you've been.** It leaves slime behind and dislikes the smell of it, so it keeps exploring instead of circling.
-5. **Eat.** Food it reaches is slowly used up, and a few tips hop back onto food the colony has already found.
+1. **Sense.** Each tip smells three spots ahead of it: left, straight and right.
+2. **Turn.** It turns toward the strongest smell. Its own colony's trail smells good; other colonies' trails smell bad.
+3. **Move.** It takes one step forward. The screen has no edges: leave one side, arrive on the other.
+4. **Leave a trail.** It drops a little of its colony's chemical where it stands.
+5. **Spread and fade.** Every trail blurs into its neighbours and fades a little each step.
+6. **Food.** Oat flakes give off a scent every colony follows. The colonies race to a flake, crowd it and eat it away, then their networks relax.
 
 ## What emerges (nobody coded this)
-- A pale **fan** pushes out over the tree, then **resolves behind itself into veins**.
-- The veins **thicken along the routes that carry the most traffic** (trunk and main branches) while unused side paths fade. No tip knows where the food is.
-- When you inoculate a second colony, the two **fuse into one network**.
-- When you hold the attractant somewhere new, the network **reroutes** and the old tubes are reabsorbed.
-
-**Switch a rule off to see what it does** (the *Rules* buttons):
-
-| Rule switched off | What happens (checked in the browser) |
-|---|---|
-| Sense | No network at all, just a shapeless blob diffusing out from the base |
-| Lay tube | Nothing forms. Tips wander, but no path is ever reinforced, so the mould is invisible |
-| Forget | Every path ever taken stays, so the colony silts up into a thick smear |
-| Avoid slime | It keeps going back over its own paths and covers about a fifth less of the tree |
-| Eat | Food never runs out, so instead of thinning into a few strong tubes it keeps smearing over everything (about 30% more ground after 1,500 steps, fewer thick tubes) |
+- **Networks.** No tip knows the pattern, yet each colony weaves a branching web of veins.
+- **Territories.** Because rival trails smell bad, each colony threads its network through the gaps the others leave.
+- **Roads.** Lay a line of oat flakes and the colonies build a road along it, then dissolve it once the food is eaten.
+- **Healing.** Stir a hole into the network and it closes up again.
 
 ## Controls
 | Input | Effect |
 |---|---|
-| **Click** (or drag) | Inoculate: a new plasmodium starts there |
-| **Move the mouse** | Hold a chemoattractant over that spot |
-| **Rules buttons** | Switch each of the five rules on or off |
-| **1 · 2 · 3** | Substrate: Tree · Petri dish with oat flakes · Leaf veins |
-| **Space · R** | Pause · reseed |
-| **I · H** | Show or hide the rules panel · hide all panels |
-| Sliders | Speed, number of sensing tips, sensor angle, tube decay, slime avoidance |
+| **Click** | Drop an oat flake and watch the colonies compete for it |
+| **Drag** | Lay a line of oat flakes: the colonies build a road along it |
+| **Shift-drag** | Stir the colonies: the holes you carve heal |
+| **‹ ›** | Step through numbered patterns. Each number always grows the same rules (Tidepool, Ember, Moss, Coral, Marigold, Lichen, Plasmodium, Kelp, …) |
+| **Space · R · H** | Pause, start again, hide everything |
 
-Works on touch screens too.
+Each pattern changes the colony count and four numbers per colony (sensor angle, reach, turn and fade), shown in the "How it grows" panel. Same rules, different parameters, very different networks.
+
+## The specimen
+[`specimen/`](specimen/) is the companion piece: one colony that behaves like the living cell. It forages for food on a recursive tree (*The Nature of Code* 8.6), a Petri dish of oat flakes or leaf veins. A pale fan resolves into tubes, and you can switch each of its five rules off to see what that rule contributes.
 
 ## Inspiration and credits
-- Jeff Jones (2010), *Characteristics of pattern formation and evolution in approximations of Physarum transport networks*, the agent model behind rules 1–3.
-- Tero, Kobayashi and Nakagaki (2007), tube adaptation: tubes carrying flow thicken.
-- Reid et al. (2012), slime as externalised spatial memory (rule 4).
-- Daniel Shiffman, *The Nature of Code*: 8.6 recursive tree (the substrate), and Ch. 5 autonomous agents.
-- Sage Jenson, *Physarum* (2019), for the visual idea.
-- Colours sampled from photographs of living *P. polycephalum* (Wikimedia Commons).
-- Built with Claude (Claude Code), with me directing each design decision.
+- Jones (2010), *Characteristics of pattern formation and evolution in approximations of Physarum transport networks*, Artificial Life.
+- Tero et al. (2010), *Rules for biologically inspired adaptive network design*, Science.
+- Sage Jenson (2019), *Physarum*.
+- Michael Fogleman, *physarum*, a multi-species simulation in Go.
+- Patt Vira, *Slime Molds (Physarum)*, p5.js coding tutorial.
+- Built with Claude Code.
 
-## Run it locally
-Open `slime-mold.html` in a browser. It's a single file with no dependencies.
+## Tech
+A single HTML file with WebGL2: agent positions live in textures and step on the GPU, which is how about a million tips run in real time. Needs a browser with WebGL2 (any current Chrome, Safari, Firefox or Edge).
 
 ## Re-rendering the GIF
-
 ```bash
-python3 tools/capture_server.py
+python3 tools/capture_server.py        # serves the repo on http://127.0.0.1:8777
 ```
-
-Serves the repo on <http://127.0.0.1:8777> and writes each frame the page POSTs
-to `/frame` into `.frames/` as `f0000.png`, `f0001.png`, … Open the sketch from
-that URL and let it run. `PORT` and `FRAME_DIR` override the defaults.
-
-Then:
-
+Open `http://127.0.0.1:8777/index.html?rec` (main piece) or `/specimen/index.html?rec` and let it run. The page POSTs each frame to `/frame`, which saves it into `.frames/`. Then:
 ```bash
-python3 tools/make_gif.py .frames slime-mold.gif
+python3 tools/make_gif.py .frames out.gif     # or ffmpeg for a smaller file
 ```
-
-Arguments are `src`, `out`, `scale`, `duration_ms`, `dither`, `colors` —
-defaults `.frames`, `slime-mold.gif`, `1.0`, `40`, `fs`, `255`. It samples every
-sixth frame to build one palette for the whole clip, so colours don't crawl
-between frames. Needs `Pillow`.
-
-`.frames/` is gitignored — it runs to ~92 MB for a full capture and this
-pipeline regenerates it.
-
-
-Open `http://127.0.0.1:8777/slime-mold.html?rec` to run the scripted capture.
+`physarum.gif` was encoded with ffmpeg at 540 px and 12 fps to keep it under 7 MB.

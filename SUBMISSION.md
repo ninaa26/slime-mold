@@ -8,14 +8,14 @@
 4. After about 1 minute, open **https://ninaa26.github.io/slime-mold/** in a private window and check that it loads and that clicking works.
 
 ## 2. Slide in the Project 1 deck
-Add a slide after the last classmate, in the same format they used (a `# Name` heading, a description, a link):
+Add a slide in the classmates' format (a `# Name` heading, a description, a link):
 
-- **Heading:** `Nina` (add your NetID if others did)
-- **Title line:** Physarum: a slime mould on a recursive tree
-- **GIF:** `slime-mold.gif` from this repo (Insert → Image → Upload).
-- **Description (about 95 words):**
+- **Heading:** `Nina Drummond`
+- **Title line:** Physarum
+- **GIF:** `physarum.gif` from this repo (Insert → Image → Upload).
+- **Description (about 85 words):**
 
-> A slime mould has no brain, yet it builds an efficient transport network. Here it forages over a recursive tree (Nature of Code 8.6), and thousands of sensing tips follow five local rules: smell three points ahead and turn toward the strongest; lay tube where you step, more on food; let every trail fade; avoid your own old slime; slowly eat what you find. Nobody coded the network. A fan spreads, then resolves into veins that thicken where traffic flows. Click to inoculate, move to attract, and switch each rule off to see what it does.
+> A slime mould has no brain, yet it builds efficient networks between food. About a million sensing tips, split into rival colonies, follow six rules: smell three spots ahead; turn toward your own colony's trail and away from the others'; step forward; leave a trail; let every trail spread and fade; follow the scent of oat flakes. Nobody coded the networks. Each colony weaves its own web through the gaps the others leave. Click to drop oats, drag to lay a road, shift-drag to stir.
 
 - **Links:** Live site https://ninaa26.github.io/slime-mold/ · Repo https://github.com/ninaa26/slime-mold
 
@@ -23,12 +23,13 @@ Add a slide after the last classmate, in the same format they used (a `# Name` h
 Final Project 1 → Submit → Website URL → **https://github.com/ninaa26/slime-mold** (the brief asks for the repo link; mention the live link in a comment).
 
 ## 4. Say it aloud in 30 seconds, with no slides
-> "It's a slime mould on a tree. It's one cell with thousands of sensing tips, and each tip knows only what's right in front of it. There are five rules: smell ahead and turn toward the strongest smell; leave trail where you go, more on food; let trails fade; avoid your own old slime; and eat what you find. Nobody told it to build a network, but the paths that get used get stronger and the rest fade, so it ends up with veins along the busiest routes. If you switch off 'sense', the network never forms."
+> "It's a slime mould. Each colour is a colony, and each colony is hundreds of thousands of tiny tips. Every tip follows six rules: smell three spots ahead; turn toward your own colony's trail and away from the others'; step forward; leave a trail; trails spread and fade; and everyone follows the smell of food. Nobody told them to build networks or territories, but they do. If I drop a line of oats, they build a road along it, and when the food's gone the road dissolves."
 
 Likely questions:
-- **"Why a tree?"** Two rule systems meeting: the tree is recursion, a designed form from a few rules, and the mould redraws it by its own rules. The shape of the playing field changes the network.
-- **"What did you decide versus Claude?"** [Your answer: for example, the substrate choice, the biologically accurate colour, and the rule switches.]
-- **"What's emergent?"** The network and its rerouting. No rule mentions a network.
+- **"What's emergent?"** The networks, the territories between colonies, and the roads. No rule mentions any of them.
+- **"Why several colonies?"** Two systems sensing each other (Joe's Week 4 note): each colony is shaped by the others' trails.
+- **"What's the specimen?"** A companion piece: one lifelike colony on a recursive tree, where you can switch each rule off.
+- **"What did you decide versus Claude?"** [Your answer.]
 
 ## Checklist
 - [ ] Repo public, Pages on, live link opens in a private window
