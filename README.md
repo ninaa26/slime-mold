@@ -9,6 +9,8 @@
 
 *Physarum polycephalum*, a slime mould, is one cell with millions of nuclei and no nervous system, yet it builds efficient networks between food. Here about a million sensing tips, split into rival colonies, each follow the same six rules. Every colour is a colony.
 
+**The question.** How much of what looks designed needs a designer? Nothing here has a plan or sees the whole. The networks, borders and roads come from tips that smell only a few pixels ahead, and from colonies that know each other only through what they leave behind.
+
 ## The rules, in plain language
 1. **Sense.** Each tip smells three spots ahead of it: left, straight and right.
 2. **Turn.** It turns toward the strongest smell. Its own colony's trail smells good; other colonies' trails smell bad.
@@ -23,6 +25,19 @@
 - **Roads.** Lay a line of oat flakes and the colonies build a road along it, then dissolve it once the food is eaten.
 - **Healing.** Stir a hole into the network and it closes up again.
 
+## Switch a rule off
+The "How it grows" panel has a switch for each rule that shapes the design. Keys 1 to 4 work too. Each switch shows what that rule is responsible for:
+
+| Rule switched off | What happens |
+|---|---|
+| **1 · Follow your own trail** | No network forms. The tips scatter into a grainy fog. |
+| **2 · Avoid other colonies** | The borders disappear. The colonies grow straight through each other. |
+| **3 · Spread and fade** | Nothing is forgotten. Old paths never close and the dish silts up into blobs. |
+| **4 · Smell food** | The colonies ignore the oats, so no roads form. |
+
+## The oats
+Every flake is generated on the spot from its own random seed, so no two are alike. Each one is a height field lit per pixel. It has a ragged, egg-shaped outline (sometimes broken), the crease down its middle, faint lengthwise striations from the roller, a curled golden rim, mottled cream-to-toast colour, and sometimes a strip of bran or a germ scar.
+
 ## Controls
 | Input | Effect |
 |---|---|
@@ -30,6 +45,7 @@
 | **Drag** | Lay a line of oat flakes: the colonies build a road along it |
 | **Shift-drag** | Stir the colonies: the holes you carve heal |
 | **‹ ›** | Step through numbered patterns. Each number always grows the same rules (Tidepool, Ember, Moss, Coral, Marigold, Lichen, Plasmodium, Kelp, …) |
+| **1 2 3 4** | Switch a rule off or on: follow, avoid, fade, food |
 | **Space · R · H** | Pause, start again, hide everything |
 
 Each pattern changes the colony count and four numbers per colony (sensor angle, reach, turn and fade), shown in the "How it grows" panel. Same rules, different parameters, very different networks.

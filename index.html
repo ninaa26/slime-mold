@@ -106,6 +106,25 @@
   #sheet .refs{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55;color:var(--ink-3);display:grid;gap:6px}
   #sheet .refs i{color:var(--ink-2)}
   #sheet .by{margin-top:26px;font-size:12.5px;color:var(--ink-3)}
+  #sheet .q{margin:0 0 22px;padding:14px 16px;border:1px solid var(--hair);border-radius:12px;
+    font-size:14px;line-height:1.55;color:var(--ink-2)}
+  #sheet .q b{display:block;margin-bottom:4px;font-family:var(--mono);font-weight:500;font-size:10.5px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  #sheet li.off{opacity:.4} #sheet li.off b{text-decoration:line-through}
+  #rules{display:grid;gap:8px}
+  #rules button{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;text-align:left;
+    padding:10px 12px;border:1px solid var(--hair);border-radius:10px;transition:border-color .2s,background .2s}
+  #rules button:hover{border-color:rgba(239,233,216,.3)}
+  #rules .sw{grid-row:span 2;width:30px;height:17px;border-radius:9px;background:rgba(239,233,216,.14);position:relative;margin-top:1px}
+  #rules .sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--ink-3);transition:transform .2s,background .2s}
+  #rules button[aria-pressed=true] .sw{background:rgba(233,217,74,.35)}
+  #rules button[aria-pressed=true] .sw::after{transform:translateX(13px);background:var(--accent)}
+  #rules .nm{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+  #rules .fx{font-size:12.5px;line-height:1.45;color:var(--ink-3)}
+  #rules button[aria-pressed=false]{border-color:rgba(233,217,74,.4);background:rgba(233,217,74,.05)}
+  #rules button[aria-pressed=false] .fx{color:var(--ink-2)}
+  #sheet ul.em{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--ink-2);display:grid;gap:6px}
+  #offnote{color:var(--accent)}
 
   #nogl{position:fixed;inset:0;display:grid;place-items:center;padding:0 var(--gut);text-align:center}
   #nogl p{max-width:44ch;font-size:15px;line-height:1.6;color:var(--ink-2)}
@@ -126,7 +145,7 @@
 
 <div id="label">
   <h1>Physarum</h1>
-  <div class="meta"><span id="swatches"></span><span id="mName">—</span><span><b id="mTips">0</b> tips</span><span><b id="mOats">0</b> oats</span></div>
+  <div class="meta"><span id="swatches"></span><span id="mName">—</span><span><b id="mTips">0</b> tips</span><span><b id="mOats">0</b> oats</span><span id="offnote"></span></div>
 </div>
 
 <div id="hint">Click to drop an oat flake<small>drag to lay a line · shift-drag to stir</small></div>
@@ -148,15 +167,35 @@
   <p class="lede"><i>Physarum polycephalum</i>, a slime mould, is one cell with millions of nuclei and no
     nervous system, yet it builds efficient networks between food. Here about a million tips, split into
     colonies, each follow the same few rules. Every colour is a colony.</p>
+  <p class="q"><b>The question</b>How much of what looks designed needs a designer? Nothing here has a plan
+    or sees the whole. The networks, borders and roads you see come from tips that only smell a few pixels
+    ahead, and from colonies that sense each other only through what they leave behind. Switch a rule off below
+    to see which part of the design each rule is responsible for.</p>
   <ol>
     <li><div><b>Sense</b><span>Each tip smells three spots ahead of it: left, straight and right.</span></div></li>
-    <li><div><b>Turn</b><span>It turns toward the strongest smell. Its own colony's trail smells good; other colonies' trails smell bad.</span></div></li>
+    <li data-r="follow"><div><b>Turn</b><span>It turns toward the strongest smell. Its own colony's trail smells good; other colonies' trails smell bad.</span></div></li>
     <li><div><b>Move</b><span>It takes one step forward. The screen has no edges: leave one side, arrive on the other.</span></div></li>
     <li><div><b>Leave a trail</b><span>It drops a little of its colony's chemical where it stands.</span></div></li>
-    <li><div><b>Spread and fade</b><span>Every trail blurs into its neighbours and fades a little each step.</span></div></li>
-    <li><div><b>Food</b><span>Oat flakes give off a scent every colony follows. The colonies race to a flake, crowd it and eat it away, then their networks relax.</span></div></li>
+    <li data-r="fade"><div><b>Spread and fade</b><span>Every trail blurs into its neighbours and fades a little each step.</span></div></li>
+    <li data-r="food"><div><b>Food</b><span>Oat flakes give off a scent every colony follows. The colonies race to a flake, crowd it and eat it away, then their networks relax.</span></div></li>
   </ol>
   <p class="result">No tip knows the pattern. Each colony weaves its own network through the gaps the others leave.</p>
+
+  <h4>What emerges (nobody coded this)</h4>
+  <ul class="em">
+    <li><b>Networks.</b> Veins and loops form, thicken where traffic is heavy and vanish where it isn't.</li>
+    <li><b>Borders.</b> Colonies divide the dish into territories and leave dark seams between them.</li>
+    <li><b>Roads.</b> A line of oats becomes a highway, which dissolves once the food is eaten.</li>
+    <li><b>Healing.</b> Stir a hole and the network closes over it.</li>
+  </ul>
+
+  <h4>Switch a rule off</h4>
+  <div id="rules">
+    <button data-r="follow" aria-pressed="true"><span class="sw"></span><span class="nm">Follow your own trail</span><span class="fx">Off: no network forms. Tips scatter into a grainy fog.</span></button>
+    <button data-r="avoid" aria-pressed="true"><span class="sw"></span><span class="nm">Avoid other colonies</span><span class="fx">Off: the borders disappear and colonies grow through each other.</span></button>
+    <button data-r="fade" aria-pressed="true"><span class="sw"></span><span class="nm">Spread and fade</span><span class="fx">Off: nothing is forgotten. Old paths never close and the dish silts up.</span></button>
+    <button data-r="food" aria-pressed="true"><span class="sw"></span><span class="nm">Smell food</span><span class="fx">Off: the colonies ignore your oats and no roads form.</span></button>
+  </div>
 
   <h4>This pattern</h4>
   <table id="params">
@@ -170,6 +209,7 @@
     <dt>Drag</dt><dd>Lay a line of oat flakes. The colonies build a road along it.</dd>
     <dt>Shift-drag</dt><dd>Stir the colonies. The holes you carve heal.</dd>
     <dt>‹ ›</dt><dd>Step through numbered patterns. Each number always grows the same rules.</dd>
+    <dt>1 2 3 4</dt><dd>Switch a rule off or on: follow, avoid, fade, food.</dd>
     <dt>Space · R · H</dt><dd>Pause, start again, hide everything.</dd>
   </dl>
 
@@ -442,68 +482,151 @@ let oats = [];
 const MAX_OATS = 64;
 const ocv = $('#oats'), octx = ocv.getContext('2d');
 const readBuf = new Float32Array(4);
-/* rolled oat flakes, drawn once as a small set of sprites: an irregular flattened oval,
-   toasted at the rim and pale in the middle, with fine ridges along its length where it
-   was pressed, a few specks of bran, a soft highlight and a thin paler edge */
-const OAT_PX = 96, OAT_SPRITES = (() => {
-  const out = [];
-  for (let n = 0; n < 12; n++) {
-    const R = mulberry(9001 + n * 131), c = document.createElement('canvas');
-    c.width = c.height = OAT_PX * 2; const g = c.getContext('2d');
-    const a = OAT_PX * (.74 + R() * .14), b = a * (.68 + R() * .2);
-    const toast = R();                                            // pale flake ... well toasted
-    const wob = [R(), R(), R(), R()].map(v => v * 6.283), notch = R() < .45 ? R() * 6.283 : -9;
-    const edge = t => {
-      let r = a * b / Math.sqrt((b * Math.cos(t)) ** 2 + (a * Math.sin(t)) ** 2);
-      r *= 1 + .06 * Math.sin(3 * t + wob[0]) + .04 * Math.sin(5 * t + wob[1]) + .025 * Math.sin(11 * t + wob[2])
-             + .018 * Math.sin(23 * t + wob[3]);                          // ragged, torn rim
-      const dn = Math.abs(Math.atan2(Math.sin(t - notch), Math.cos(t - notch)));
-      if (dn < .35) r *= 1 - .16 * (1 - dn / .35);                 // a broken bite out of the rim
-      return r;
-    };
-    g.translate(OAT_PX, OAT_PX);
-    const path = () => { g.beginPath(); for (let i = 0; i <= 96; i++) { const t = i / 96 * 6.283, r = edge(t); i ? g.lineTo(Math.cos(t) * r, Math.sin(t) * r) : g.moveTo(Math.cos(t) * r, Math.sin(t) * r); } g.closePath(); };
-    path();
-    const base = g.createRadialGradient(-a * .15, -b * .2, b * .1, 0, 0, a * 1.05);
-    const mixc = (p, q) => p.map((v, i) => Math.round(v + (q[i] - v) * toast));
-    const c0 = mixc([240, 226, 190], [226, 198, 146]), c1 = mixc([222, 200, 150], [196, 158, 98]), c2 = mixc([176, 140, 88], [140, 98, 50]);
-    base.addColorStop(0, `rgb(${c0})`); base.addColorStop(.55, `rgb(${c1})`); base.addColorStop(1, `rgb(${c2})`);
-    g.fillStyle = base; g.fill();
-    g.save(); path(); g.clip();
-    g.rotate((R() - .5) * .5);                                      // the roller's pressing angle
-    for (let i = 0; i < 26; i++) {                                  // pressed ridges along the grain
-      const y = -b + (i + R() * .6) / 26 * 2 * b, bend = (R() - .5) * b * .25;
-      g.strokeStyle = i % 2 ? `rgba(120,86,44,${.10 + R() * .12})` : `rgba(255,246,220,${.08 + R() * .1})`;
-      g.lineWidth = OAT_PX * (.012 + R() * .018);
-      g.beginPath(); g.moveTo(-a * 1.1, y); g.quadraticCurveTo(0, y + bend, a * 1.1, y + bend * .3); g.stroke();
+/* rolled oat flakes, each one generated from its own seed so no two are alike. A groat is
+   steamed and pressed flat between rollers, so a flake is a thin, ragged, slightly curled oval
+   with fine parallel ridges from the roller, a translucent rim, mottled cream-to-toast colour,
+   often a brown strip of bran along one side and a darker germ scar at one end, and sometimes
+   it has broken in half. The surface is built as a height field and lit per pixel (diffuse,
+   a faint dry sheen, occlusion in the ridge valleys, light scattering through the thin edge),
+   with the light fixed at the upper left, so each flake's rotation is baked into its sprite. */
+const OAT_PX = 64;                                   // sprite half-size, in sprite pixels
+function makeOat(seed) {
+  const R = mulberry(seed * 2654435761 >>> 0), S = OAT_PX * 2;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), img = g.createImageData(S, S), px = img.data;
+  /* seeded value noise */
+  const salt = R() * 1000;
+  const hsh = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7 + salt * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const vn = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hsh(xi, yi), b = hsh(xi + 1, yi), cc = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1);
+    return a + (b - a) * ux + (cc - a) * uy + (a - b - cc + d) * ux * uy;
+  };
+  const fbm = (x, y, o) => { let v = 0, amp = .5, f = 1; for (let k = 0; k < o; k++) { v += amp * vn(x * f, y * f); f *= 2.03; amp *= .5; } return v; };
+
+  /* outline: a flattened, slightly egg-shaped oval with a torn rim, sometimes broken */
+  let a = OAT_PX * (.74 + R() * .2), b = a * (.46 + R() * .22);
+  const egg = (R() < .5 ? -1 : 1) * (.12 + R() * .22);     // one end blunter, one more pointed
+  const wob = [R(), R(), R(), R(), R()].map(v => v * 6.283);
+  const amp = [.04 + R() * .05, .02 + R() * .03, .008 + R() * .01, .003];
+  { const reach = a * (1 + Math.abs(egg)) * (1 + amp[0] + amp[1] + amp[2] + amp[3]) * 1.06 + 2;
+    if (reach > OAT_PX * .97) { const k = OAT_PX * .97 / reach; a *= k; b *= k; } }   // keep it inside the sprite
+  const rot = R() * 6.283, cr = Math.cos(rot), sr = Math.sin(rot);
+  const broken = R() < .18, bAng = R() * 6.283, bOff = (.05 + R() * .35) * b;  // fracture line
+  const bnx = Math.cos(bAng), bny = Math.sin(bAng);
+  const edgeR = t => {
+    let r = a * b / Math.sqrt((b * Math.cos(t)) ** 2 + (a * Math.sin(t)) ** 2);
+    r *= 1 + egg * Math.cos(t);
+    r *= 1 + amp[0] * Math.sin(2 * t + wob[0]) + amp[1] * Math.sin(5 * t + wob[1])
+           + amp[2] * Math.sin(9 * t + wob[2]) + amp[3] * Math.sin(19 * t + wob[3]);
+    return r;
+  };
+  /* surface: roller ridges, a low dome, grain, and a curl at the rim */
+  const rAng = (R() - .5) * .25, rc = Math.cos(rAng), rs = Math.sin(rAng);  // roller direction vs long axis
+  const nR = 9 + R() * 8, ridgeF = Math.PI * nR / b, ridgeA = .035 + R() * .04;
+  const curlA = R() * 6.283, curl = .14 + R() * .26;
+  const toast = Math.pow(R(), 1.4);                  // mostly pale, a few well toasted
+  const bran = R() < .6, branSide = R() < .5 ? 1 : -1, branW = .18 + R() * .22;
+  const germ = R() < .4, germSide = R() < .5 ? 1 : -1;
+  const speckT = .985 + R() * .01;
+  /* the crease: the groat's furrow, pressed into a line down the middle of the flake */
+  const crOff = (R() - .5) * .22 * b, crBend = (R() - .5) * .5 * b, crTilt = (R() - .5) * .18;
+  const crW = 1.1 + R() * 1.1, crDepth = .10 + R() * .07, crLen = .62 + R() * .3, crDark = .55 + R() * .35;
+  const mix = (p, q, k) => p + (q - p) * k;
+  const base0 = [mix(232, 214, toast), mix(214, 188, toast), mix(170, 132, toast)];
+  const patch = [mix(214, 192, toast), mix(190, 160, toast), mix(140, 104, toast)];
+  const branC = [mix(166, 132, toast), mix(124, 92, toast), mix(72, 50, toast)];
+
+  const H = new Float32Array(S * S), A = new Float32Array(S * S), M = new Float32Array(S * S * 4);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const X = x - OAT_PX + .5, Y = y - OAT_PX + .5;
+    const lx = X * cr + Y * sr, ly = -X * sr + Y * cr;             // into the flake's own frame
+    const t = Math.atan2(ly, lx), d = Math.hypot(lx, ly), er = edgeR(t);
+    const raggedR = er * (1 + (fbm(lx * .09, ly * .09, 2) - .5) * .10 + (vn(lx * .5, ly * .5) - .5) * .015);
+    let inside = raggedR - d;                                      // >0 inside, in pixels
+    if (broken) {
+      const sd = lx * bnx + ly * bny - bOff + (fbm(lx * .3 + 9, ly * .3, 2) - .5) * 3;
+      inside = Math.min(inside, -sd);
     }
-    for (let i = 0; i < 40; i++) {                                  // bran specks
-      const t = R() * 6.283, r = Math.sqrt(R()) * .85;
-      g.fillStyle = `rgba(${96 + R() * 40 | 0},${64 + R() * 30 | 0},${30 + R() * 20 | 0},${.25 + R() * .35})`;
-      g.beginPath(); g.ellipse(Math.cos(t) * a * r, Math.sin(t) * b * r, OAT_PX * (.008 + R() * .014), OAT_PX * (.005 + R() * .008), R() * 3, 0, 6.283); g.fill();
+    const i = y * S + x;
+    if (inside < -1.5) { A[i] = 0; continue; }
+    const s = Math.min(1, d / raggedR);
+    const u = lx * rc + ly * rs, v = -lx * rs + ly * rc;           // along / across the roller
+    const warp = (fbm(u * .06, v * .06, 3) - .5) * 4;
+    const rid = Math.sin(v * ridgeF + warp);
+    const rm = Math.max(0, Math.min(1, (fbm(u * .035 + 11, v * .05, 2) - .3) * 2.5));
+    const ridge = rid * (.3 + .7 * rm * rm * (3 - 2 * rm));           // lengthwise striations, fading in and out
+    const grain = fbm(lx * .22, ly * .22, 4), fine = vn(lx * .9, ly * .9);
+    const rimDir = Math.cos(t - curlA);
+    const fibre = fbm(u * .05 + 17, v * .55, 3);                        // fibrous streaks along the press
+    let h = .07 * (1 - Math.pow(s, 6))                                     // pressed flat: barely domed
+          + .14 * (fbm(lx * .03 + 2, ly * .03, 2) - .5)                    // the whole flake gently warped
+          + ridgeA * ridge * (1 - s)
+          + .025 * grain + .03 * fibre + .006 * fine;
+    const cx = lx / a;                                                     // -1 .. 1 along the long axis
+    const cy = ly - (crOff + crBend * (1 - cx * cx) * .5 + crTilt * lx + (vn(lx * .12 + 31, 0) - .5) * 1.6);
+    const along = Math.max(0, 1 - Math.pow(Math.abs(cx) / crLen, 4));      // fades out before the ends
+    const crease = Math.exp(-(cy * cy) / (crW * crW)) * along;
+    const lips = Math.exp(-((Math.abs(cy) - crW * 1.9) ** 2) / (crW * crW * 1.6)) * along;  // raised edges beside it
+    h += -crDepth * crease + .035 * lips
+          + curl * Math.max(0, rimDir) * Math.pow(Math.max(0, s - .7) / .3, 2);
+    if (broken) h -= .08 * Math.max(0, 1 - Math.max(0, inside) / 3);   // fresh break: slightly thinner
+    H[i] = h * OAT_PX * .07;
+    A[i] = Math.max(0, Math.min(1, (inside + 1.5) / 2));            // antialiased edge
+    /* albedo */
+    const pk = Math.max(0, Math.min(1, (fbm(lx * .04 + 5, ly * .04, 3) - .42) * 1.8));
+    let r = mix(base0[0], patch[0], pk), gg = mix(base0[1], patch[1], pk), bb = mix(base0[2], patch[2], pk);
+    if (bran) {
+      const across = (v / b) * branSide;                            // one long side of the flake
+      const bk = Math.max(0, Math.min(1, (across - (1 - branW * 2)) / .25))
+               * Math.max(0, Math.min(1, (fbm(u * .12, v * .12 + 7, 3) - .3) * 2.2));
+      r = mix(r, branC[0], bk * .85); gg = mix(gg, branC[1], bk * .85); bb = mix(bb, branC[2], bk * .85);
     }
-    g.setTransform(1, 0, 0, 1, OAT_PX, OAT_PX);
-    const hi = g.createRadialGradient(-a * .3, -b * .35, 0, -a * .3, -b * .35, a * .7);
-    hi.addColorStop(0, 'rgba(255,250,235,.38)'); hi.addColorStop(1, 'rgba(255,250,235,0)');
-    g.fillStyle = hi; g.fillRect(-a, -b, 2 * a, 2 * b);
-    g.restore();
-    path(); g.lineWidth = OAT_PX * .035; g.strokeStyle = 'rgba(245,230,196,.55)'; g.stroke();   // thin translucent edge
-    path(); g.lineWidth = OAT_PX * .012; g.strokeStyle = 'rgba(118,84,44,.55)'; g.stroke();
-    out.push(c);
+    if (germ) {
+      const gx = lx - germSide * a * .72, gd = Math.hypot(gx / (a * .16), ly / (b * .22));
+      const gk = Math.max(0, 1 - gd) * (.5 + .5 * vn(lx * .5, ly * .5));
+      r = mix(r, 150, gk * .6); gg = mix(gg, 112, gk * .6); bb = mix(bb, 66, gk * .6);
+    }
+    if (vn(lx * 1.1 + 40, ly * 1.1) > speckT && s < .9) { r *= .8; gg *= .74; bb *= .68; }  // a few bran specks
+    const tone = .9 + .16 * fbm(u * .06 + 23, v * .7, 2) + .04 * fine;    // streaky, papery tone
+    const ck = crease * crDark * (.75 + .5 * vn(lx * .3 + 50, ly * .3));      // the furrow holds a line of bran
+    r = mix(r, 150, ck * .55); gg = mix(gg, 112, ck * .58); bb = mix(bb, 66, ck * .6);
+    M[i * 4] = r * tone; M[i * 4 + 1] = gg * tone; M[i * 4 + 2] = bb * tone; M[i * 4 + 3] = s;
   }
-  return out;
-})();
+  /* light it */
+  const L = [-.48, -.56, .67], Hv = [-.26, -.30, .92];
+  for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) {
+    const i = y * S + x; if (A[i] <= 0) continue;
+    const hx = (H[i + 1] - H[i - 1]) * .5, hy = (H[i + S] - H[i - S]) * .5;
+    const inv = 1 / Math.sqrt(hx * hx + hy * hy + 1), nx = -hx * inv, ny = -hy * inv, nz = inv;
+    const ndl = nx * L[0] + ny * L[1] + nz * L[2];
+    const diff = Math.max(0, (ndl + .25) / 1.25);                   // a little wrap: it's thin and pale
+    const sp = Math.pow(Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]), 14) * .12;
+    const lap = (H[i - 1] + H[i + 1] + H[i - S] + H[i + S]) * .25 - H[i];
+    const ao = Math.max(.86, Math.min(1.04, 1 - lap * .35));           // valleys darker, crests lighter
+    const s = M[i * 4 + 3], thin = Math.pow(Math.max(0, (s - .62) / .38), 1.3);
+    const lit = (.42 + .68 * diff) * ao;
+    let r = M[i * 4] * lit + 255 * sp, gg = M[i * 4 + 1] * lit + 250 * sp, bb = M[i * 4 + 2] * lit + 235 * sp;
+    r -= thin * 10; gg -= thin * 16; bb -= thin * 24;               // golden rim where the flake thins and curls                // light scattering through the rim
+    const o = i * 4;
+    px[o] = r > 255 ? 255 : r; px[o + 1] = gg > 255 ? 255 : gg; px[o + 2] = bb > 255 ? 255 : bb;
+    px[o + 3] = 255 * A[i] * (1 - thin * .2);
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
 
 function drawOats() {
   const k = ocv.width / W, base = Math.min(ocv.width, ocv.height) * .03;
   octx.clearRect(0, 0, ocv.width, ocv.height);
   for (const o of oats) {
-    const x = o.x * k, y = (H - o.y) * k, sz = base * (.8 + (o.look % 97) / 97 * .45) * (.35 + .65 * o.amt) / OAT_PX;
-    const spr = OAT_SPRITES[o.look % OAT_SPRITES.length];
+    const x = o.x * k, y = (H - o.y) * k, sz = base * (.85 + (o.look % 97) / 97 * .4) * (.35 + .65 * o.amt) / OAT_PX;
+    const spr = o.spr || (o.spr = makeOat(o.look));               // its own flake, made once
     octx.save();
-    octx.translate(x, y); octx.rotate((o.look % 628) / 100); octx.scale(sz, sz);
-    octx.globalAlpha = .4 + .6 * o.amt;
-    octx.shadowColor = 'rgba(0,0,0,.72)'; octx.shadowBlur = base * .35; octx.shadowOffsetY = base * .12;
+    octx.translate(x, y); octx.scale(sz, sz);                       // rotation is baked into the sprite
+    octx.globalAlpha = .45 + .55 * o.amt;
+    octx.shadowColor = 'rgba(0,0,0,.62)'; octx.shadowBlur = base * .22; octx.shadowOffsetX = base * .05; octx.shadowOffsetY = base * .09;
     octx.drawImage(spr, -OAT_PX, -OAT_PX);
     octx.restore();
   }
@@ -542,6 +665,20 @@ function foodW() {
   const per = N / cfg.n / (W * H);
   return Math.max(...cfg.sp.slice(0, cfg.n).map(s => s.dep * per / s.fade)) * 7;
 }
+/* each rule can be switched off, to show what it is responsible for */
+const RULE = { follow: true, avoid: true, fade: true, food: true };
+const RULE_KEYS = ['follow', 'avoid', 'fade', 'food'];
+function ruleAttr() {
+  return cfg.attr.map((v, i) => (i % 4 === 0 ? (RULE.follow ? v : 0) : (RULE.avoid ? v : 0)));
+}
+function syncRules() {
+  document.querySelectorAll('#rules button').forEach(b => b.setAttribute('aria-pressed', RULE[b.dataset.r]));
+  document.querySelectorAll('#sheet li[data-r]').forEach(li => li.classList.toggle('off', !RULE[li.dataset.r]));
+  const off = RULE_KEYS.filter(k => !RULE[k]);
+  $('#offnote').textContent = off.length ? 'rule off: ' + off.join(', ') : '';
+}
+function toggleRule(k) { RULE[k] = !RULE[k]; syncRules(); }
+document.querySelectorAll('#rules button').forEach(b => b.onclick = () => toggleRule(b.dataset.r));
 function step() {
   const sp = cfg.sp, U = P_UPD.u;
   gl.bindVertexArray(VAO);
@@ -554,8 +691,8 @@ function step() {
   gl.uniform2f(U.uRes, W, H);
   gl.uniform1fv(U.uSA, sp.map(s => s.sa)); gl.uniform1fv(U.uSD, sp.map(s => s.sd));
   gl.uniform1fv(U.uRA, sp.map(s => s.ra)); gl.uniform1fv(U.uSS, sp.map(s => s.ss));
-  gl.uniformMatrix3fv(U.uAttr, false, cfg.attr);
-  gl.uniform1f(U.uFoodW, foodW()); gl.uniform1f(U.uFoodR, 150 * scale);
+  gl.uniformMatrix3fv(U.uAttr, false, ruleAttr());
+  gl.uniform1f(U.uFoodW, RULE.food ? foodW() : 0); gl.uniform1f(U.uFoodR, 150 * scale);
   const oa = new Float32Array(MAX_OATS * 4);
   oats.forEach((o, i) => oa.set([o.x, o.y, o.amt, 0], i * 4));
   gl.uniform4fv(U.uOat, oa); gl.uniform1i(U.uOatN, oats.length);
@@ -576,7 +713,8 @@ function step() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, tF[1 - ti]);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trails[ti]);
   gl.uniform1i(P_DIF.u.uTrail, 0); gl.uniform2f(P_DIF.u.uRes, W, H);
-  gl.uniform3f(P_DIF.u.uKeep, 1 - sp[0].fade, 1 - sp[1].fade, 1 - sp[2].fade);
+  const fk = RULE.fade ? 1 : .03;                            // off: trails fade 30x slower
+  gl.uniform3f(P_DIF.u.uKeep, 1 - sp[0].fade * fk, 1 - sp[1].fade * fk, 1 - sp[2].fade * fk);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   ti = 1 - ti;
   frame++;
@@ -633,6 +771,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'r' || e.key === 'R') seed();
   else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('clean');
   else if (e.key === 'Escape') setSheet(false);
+  else if (e.key >= '1' && e.key <= '4') toggleRule(RULE_KEYS[+e.key - 1]);
   wake();
 });
 
@@ -676,7 +815,7 @@ addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { siz
 size();
 load(1);
 wake();
-window.__physarum = { step, render, load, get cfg() { return cfg; }, get N() { return N; },
+window.__physarum = { RULE, toggleRule, step, render, load, get cfg() { return cfg; }, get N() { return N; },
   set paused(v) { paused = v; syncUI(); }, dropOat, get oats() { return oats; }, get W() { return W; }, get H() { return H; }, snap() { return composite('image/jpeg', .9); } };
 
 function loop() {
