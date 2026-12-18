@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Physarum polycephalum — a slime mould on a recursive tree</title>
+<meta name="description" content="A slime mould with no brain forages over a recursive tree and builds a transport network from five local rules. Interactive emergence sketch, DESIGN 4197.">
+<meta property="og:title" content="Physarum — a slime mould on a recursive tree">
+<meta property="og:description" content="Five local rules, no plan: watch a network emerge. Click to inoculate, move to attract, switch rules off.">
+<meta property="og:image" content="slime-mold.gif">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#05060a;
@@ -57,7 +61,27 @@
   #stat{position:fixed;right:22px;top:20px;z-index:5;font-size:10px;letter-spacing:.14em;
     color:#5d584c;text-align:right;font-variant-numeric:tabular-nums;line-height:1.8}
   #stat b{color:#9a9280;font-weight:500}
-  body.rec .panel,body.rec #stat{display:none}
+  #rules{right:22px;bottom:20px;width:318px;padding:15px 17px 14px}
+  #rules h2{margin:0 0 8px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#dcd45c;font-weight:600;
+    display:flex;justify-content:space-between;align-items:baseline}
+  #rules h2 a{color:#6f6a5c;text-decoration:none;font-weight:400;letter-spacing:.08em;cursor:pointer}
+  #rules ol{margin:0;padding-left:17px;font-size:11px;line-height:1.5;color:#a59e8a}
+  #rules li{margin-bottom:4px}
+  #rules li b{color:#d6cfae;font-weight:500}
+  #rules li.off{opacity:.38;text-decoration:line-through}
+  #rules .em{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);
+    font-size:10.5px;line-height:1.55;color:#8e8977}
+  #rules .em b{color:#c6bd9f;font-weight:500}
+  #rulesBtn{position:fixed;right:22px;bottom:20px;z-index:5;flex:none;padding:8px 13px;display:none}
+  body.norules #rules{display:none} body.norules #rulesBtn{display:block}
+  .rg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  body.noui .panel,body.noui #stat,body.noui #rulesBtn{display:none!important}
+  #uiBtn{position:fixed;left:16px;bottom:16px;z-index:6;flex:none;padding:9px 14px;display:none;
+    background:rgba(10,11,16,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  body.noui #uiBtn{display:block}
+  body.rec #uiBtn{display:none!important}
+  body.rec .panel,body.rec #stat,body.rec #rulesBtn{display:none!important}
+  @media (max-width:900px){ #rules{display:none} #rulesBtn{display:block} body.showrules #rules{display:block} }
   @media (max-height:820px){
     #ui{width:246px;padding:12px 14px 11px}
     .grp{margin-bottom:9px}
@@ -91,6 +115,21 @@
      Substrate: recursive tree, Nature of Code 8.6.</p>
 </div>
 
+<div id="rules" class="panel">
+  <h2>How it works <a id="rulesClose" title="Hide (I)">hide&nbsp;&times;</a></h2>
+  <ol>
+    <li data-r="sense"><b>Sense and steer.</b> Each tip smells three points ahead (left, centre, right) and turns toward the strongest.</li>
+    <li data-r="deposit"><b>Lay tube.</b> Where it steps it leaves trail, more on food than on bare ground, so used paths get stronger.</li>
+    <li data-r="decay"><b>Forget.</b> Every trail spreads and fades a little each step; tubes nobody uses disappear.</li>
+    <li data-r="slime"><b>Avoid where you've been.</b> It leaves slime behind and dislikes smelling it, so it keeps exploring.</li>
+    <li data-r="eat"><b>Eat.</b> Food it reaches is slowly used up, and a few tips hop back onto food it has found.</li>
+  </ol>
+  <div class="em"><b>Nobody coded the network.</b> No tip knows the tree, the food or the others. The fan, the veins
+    and the shortest-path tubes between branches emerge from these five local rules. Switch one off on the left to see what it does.</div>
+</div>
+<button id="uiBtn" title="Show panels (H)">Controls</button>
+<button id="rulesBtn" title="Show rules (I)">How it works</button>
+
 <div id="stat"><b id="fps">&mdash;</b> fps<br><b id="pop">&mdash;</b> tips<br><b id="sit">0</b> inoculations</div>
 
 <div id="ui" class="panel">
@@ -118,12 +157,17 @@
     <div class="lbl">Slime avoidance <span id="vSlm"></span></div>
     <input type="range" id="sSlm" min="0" max="400" step="5">
   </div>
+  <div class="grp">
+    <div class="lbl">Rules <span>switch one off</span></div>
+    <div class="rg" id="ruleChips"></div>
+  </div>
   <div class="grp"><div class="row">
     <button id="bPause">Pause</button><button id="bClear">Clear</button><button id="bReset">Reseed</button>
   </div></div>
   <div class="hint"><b>Click</b> to inoculate &mdash; a new plasmodium starts there.<br>
     <b>Move</b> to hold a chemoattractant over that spot.<br>
-    <b>1 2 3</b> substrate &middot; <b>Space</b> pause &middot; <b>R</b> reseed</div>
+    <b>1 2 3</b> substrate &middot; <b>Space</b> pause &middot; <b>R</b> reseed<br>
+    <b>I</b> rules panel &middot; <b>H</b> hide all panels</div>
 </div>
 
 <script>
@@ -182,6 +226,9 @@ const P = {
 let simT = 0;                                       // steps elapsed
 
 let paused = false, envId = 0;
+/* each rule can be switched off to show what it contributes */
+const R = { sense: true, deposit: true, decay: true, slime: true, eat: true };
+const RULE_NAMES = [['sense', 'Sense'], ['deposit', 'Lay tube'], ['decay', 'Forget'], ['slime', 'Avoid slime'], ['eat', 'Eat']];
 const mouse = { x: -1e4, y: -1e4, gx: -1e4, gy: -1e4, down: false, inside: false, pulse: 0 };
 
 /* ------------------------------------------------------------------ colour */
@@ -305,7 +352,7 @@ function senseAt(x, y, a) {
   if (ix < 0 || iy < 0 || ix >= GW || iy >= GH) return -1;
   const i = iy * GW + ix;
   if (!mask[i]) return -0.6;
-  return trail[i] + food[i] * P.foodW - slime[i] * P.slimeW;
+  return trail[i] + food[i] * P.foodW - (R.slime ? slime[i] * P.slimeW : 0);
 }
 
 function stepAgents() {
@@ -313,7 +360,8 @@ function stepAgents() {
   for (let i = 0; i < pop; i++) {
     const x = ax[i], y = ay[i]; let a = ah[i];
     const f = senseAt(x, y, a), l = senseAt(x, y, a - sa), r = senseAt(x, y, a + sa);
-    if (f >= l && f >= r) { /* hold course */ }
+    if (!R.sense) a += (Math.random() - .5) * 1.1;      // rule 1 off: a blind random walk
+    else if (f >= l && f >= r) { /* hold course */ }
     else if (f < l && f < r) a += (Math.random() < .5 ? -tr : tr);
     else if (l > r) a -= tr;
     else a += tr;
@@ -324,14 +372,14 @@ function stepAgents() {
     ax[i] = nx; ay[i] = ny; ah[i] = a;
     const idx = (ny | 0) * GW + (nx | 0);
     /* tube laid on nutrient is reinforced harder than tube on bare substrate */
-    if (trail[idx] < 3.6) trail[idx] += dep * (food[idx] > 0.06 ? 1 : 0.5);
+    if (R.deposit && trail[idx] < 3.6) trail[idx] += dep * (food[idx] > 0.06 ? 1 : 0.5);
     occ[idx] += 1;                                        // sheet occupancy: the fan
     if (slime[idx] < 1) slime[idx] += 0.005;              // extracellular slime track
-    if (foodBase[idx] > 0.02) foodBase[idx] *= 0.99993;   // the colony slowly eats what it finds
+    if (R.eat && foodBase[idx] > 0.02) foodBase[idx] *= 0.99993;   // the colony slowly eats what it finds
   }
   /* a trickle of the colony resettles onto nutrient it has not exhausted,
      so the substrate keeps being explored instead of collapsing to a few tubes */
-  if (foodSpots.length) {
+  if (R.eat && foodSpots.length) {
     const k = 2 + (pop * 0.0016) | 0;
     for (let n = 0; n < k; n++) {
       let idx = -1;
@@ -352,7 +400,7 @@ function stepAgents() {
 /* tube network relaxes and decays; the frontal sheet spreads and fades much
    faster; the extracellular slime track persists far longer than either */
 function diffuse() {
-  const dec = P.decay;
+  const dec = R.decay ? P.decay : 1;                  // rule 3 off: nothing is ever forgotten
   for (let y = 0; y < GH; y++) {
     const r = y * GW; let pt = trail[r], po = occ[r];
     for (let x = 0; x < GW; x++) {
@@ -866,6 +914,8 @@ addEventListener('keydown', e => {
   if (e.key === ' ') { paused = !paused; syncUI(); e.preventDefault(); }
   else if (e.key === 'r' || e.key === 'R') reseed();
   else if (e.key >= '1' && e.key <= '3') loadEnv(+e.key - 1);
+  else if (e.key === 'i' || e.key === 'I') toggleRules();
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('noui');
 });
 const relayout = () => { clearTimeout(window._rt); window._rt = setTimeout(resize, 180); };
 addEventListener('resize', relayout);
@@ -879,6 +929,22 @@ function chip(parent, label, on, fn) {
   b.onclick = fn; parent.appendChild(b); return b;
 }
 ENVS.forEach((e, i) => chip($('#envs'), e.name, i === 0, () => loadEnv(i)));
+function syncRules() {
+  document.querySelectorAll('#ruleChips button').forEach(b => b.classList.toggle('on', R[b.dataset.r]));
+  document.querySelectorAll('#rules li').forEach(li => li.classList.toggle('off', !R[li.dataset.r]));
+}
+RULE_NAMES.forEach(([k, label]) => {
+  const b = chip($('#ruleChips'), label, true, () => { R[k] = !R[k]; syncRules(); });
+  b.dataset.r = k; b.title = 'Switch rule "' + label + '" on or off';
+});
+function toggleRules() {
+  if (innerWidth <= 900) document.body.classList.toggle('showrules');
+  else document.body.classList.toggle('norules');
+}
+$('#rulesClose').onclick = toggleRules;
+$('#rulesBtn').onclick = toggleRules;
+$('#uiBtn').onclick = () => { document.body.classList.remove('noui'); };
+if (innerWidth <= 600 && !REC) document.body.classList.add('noui');   // phones: let the mould be seen first
 
 function syncUI() {
   $('#sRate').value = P.rate; $('#vRate').textContent = P.rate + '\u00d7';
@@ -893,7 +959,7 @@ $('#sPop').oninput = e => { P.pop = +e.target.value; setPop(P.pop); syncUI(); };
 $('#sAng').oninput = e => { P.senseAng = +e.target.value * Math.PI / 180; P.turn = P.senseAng * 1.24; syncUI(); };
 $('#sDec').oninput = e => { P.decay = 1 - +e.target.value / 1000; syncUI(); };
 $('#sSlm').oninput = e => { P.slimeW = +e.target.value / 100; syncUI(); };
-window.__slime = { P, step, render, get pop() { return pop; }, loadEnv, reseed, inoculate, attract, feed,
+window.__slime = { P, R, step, render, get pop() { return pop; }, loadEnv, reseed, inoculate, attract, feed,
   get f() { return { trail, occ, slime, food, GW, GH, simT }; } };
 $('#bPause').onclick = () => { paused = !paused; syncUI(); };
 $('#bClear').onclick = () => { trail.fill(0); occ.fill(0); slime.fill(0); food.set(foodBase); sites = []; };
