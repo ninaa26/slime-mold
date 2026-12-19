@@ -54,12 +54,30 @@ Each pattern changes the colony count and four numbers per colony (sensor angle,
 [`specimen/`](specimen/) is the companion piece: one colony that behaves like the living cell. It forages for food on a recursive tree (*The Nature of Code* 8.6), a Petri dish of oat flakes or leaf veins. A pale fan resolves into tubes, and you can switch each of its five rules off to see what that rule contributes.
 
 ## Inspiration and credits
-- Jones (2010), *Characteristics of pattern formation and evolution in approximations of Physarum transport networks*, Artificial Life.
-- Tero et al. (2010), *Rules for biologically inspired adaptive network design*, Science.
-- Sage Jenson (2019), *Physarum*.
-- Michael Fogleman, *physarum*, a multi-species simulation in Go.
-- Patt Vira, *Slime Molds (Physarum)*, p5.js coding tutorial.
-- Built with Claude Code.
+
+**Science (the rules and behaviour)**
+- Jones (2010), *Characteristics of pattern formation and evolution in approximations of Physarum transport networks*, Artificial Life. The core rules (sense, turn, move, deposit, diffuse and fade), the parameters, and the crowding rule in the specimen.
+- Tero et al. (2010), *Rules for biologically inspired adaptive network design*, Science (the Tokyo rail experiment). Tubes that carry flow thicken: the "feed and carry" rule. Coverage: [Science](https://www.science.org/content/article/ride-slime-mold-express), [ScienceDaily](https://www.sciencedaily.com/releases/2010/01/100121141051.htm).
+- Nakagaki, Yamada & Tóth (2000), *Maze-solving by an amoeboid organism*, Nature. Oat flakes as food and shortest-path pruning.
+- Reid et al. (2012), PNAS. The slime trail as external memory, so the mould avoids its own old slime.
+- Tero, Kobayashi & Nakagaki (2007) and Kamiya (1959). Tube adaptation and shuttle streaming.
+- [A bottom-up model of Physarum foraging (arXiv 2412.19790)](https://arxiv.org/html/2412.19790). An expanding front keeps exploring while the network behind it refines: the one-in-five explorers.
+- [Speed–accuracy trade-offs in Physarum foraging](https://pmc.ncbi.nlm.nih.gov/articles/PMC3025689/). Pulling back from food it doesn't prefer: the "give up" rule.
+
+**Simulations and code**
+- Michael Fogleman, [physarum](https://github.com/fogleman/physarum), a multi-species simulation in Go. The rival-colony idea and the look (palettes picked by eye from its images).
+- Sage Jenson (2019), [Physarum](https://cargocollective.com/sagejenson/physarum). The classic explanation of Jones's model.
+- Patt Vira, [Slime Molds (Physarum)](https://www.pattvira.com/coding-tutorials/v/slime-molds-physarum), p5.js coding tutorial. The three-sensor setup.
+- ProgrammingChaos, [Physarum simulations: programming slime molds](https://www.programmingchaos.dev/physarum-simulations-programming-slime-molds/). Food that gives off a scent: the oat scent.
+- [nicoptere/physarum](https://github.com/nicoptere/physarum), a WebGL version with drag-to-draw interaction.
+- [DavidMcLaughlin208/SlimeMoldPhysarum](https://github.com/DavidMcLaughlin208/SlimeMoldPhysarum). A million particles on the GPU is realistic.
+- Daniel Shiffman, *The Nature of Code*, 8.6. The recursive tree used as the substrate in the first specimen.
+
+**Visual references**
+- Wikimedia Commons photographs of living plasmodia (the yellow).
+- Reference images for the cellular-mesh Field substrate and the colony palettes.
+
+Built with Claude Code.
 
 ## Tech
 A single HTML file with WebGL2: agent positions live in textures and step on the GPU, which is how about a million tips run in real time. Needs a browser with WebGL2 (any current Chrome, Safari, Firefox or Edge).
