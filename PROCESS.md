@@ -1,0 +1,51 @@
+# Process notes
+
+How this piece got from a single slime mould on a tree to rival colonies, based on the commit history and my sessions with Claude Code. Claude Code wrote the code. Anything marked [Nina: confirm] still needs me to check it's true.
+
+## The versions
+
+1. **A slime mould on a tree.** The first version was one colony foraging over a recursive tree (*The Nature of Code* 8.6), drawn in 2D canvas, with a small pipeline that captures frames and turns them into a GIF. That's what's in `specimen/` now.
+2. **A foraging rewrite (side branch, not kept).** This version tried to act more like the real organism: tips carried food so busy routes thickened, starving tips pulled back, one tip in five kept exploring, and spots got crowded. It also dropped the sliders and panels for a quieter dock and a "How it grows" sheet. None of those extra rules made it into the final piece, which is why they're no longer in the credits.
+3. **Rival colonies on the GPU.** About a million tips in two or three colonies, each following its own trail and avoiding the others', in WebGL2. Clicking drops an oat flake, which every colony races for and eats. Dragging lays a line of oats, which the colonies turn into a road. Shift-drag stirs.
+4. **Getting the tree version ready to hand in.** A Pages entry point, a plain-language rules panel, switches to turn its rules off, a phone layout, and a README. All of this was done on the tree version first.
+5. **The main site swap.** Claude had set the tree version up as the main site. I said that was the wrong slime mould and pointed it at the multi-colony piece. That piece became `index.html` and the tree became `specimen/`.
+6. **Real oats.** The oats were 12 pre-drawn sprites that looked like chips. I asked for photorealistic flakes that are a little different every time, like an oatmeal oat and not like a Ruffles chip. Each flake is now generated from its own seed.
+7. **This round of fixes** (after feedback): four sliders, a clearer explanation of why there are four switches for six rules, a "What's new here" section, credits that only name rules that exist, a GIF cut to a 6-second loop, and these notes.
+
+## Decisions and what I didn't pick
+
+| Decision | Rejected alternative | Why |
+|---|---|---|
+| Rival colonies as the main piece | The single colony on a tree | I told Claude the tree was the wrong one when it set that up as the main site. [Nina: confirm the reason — e.g. colonies sensing each other through their trails matched the week 4 "two systems sensing each other" note.] |
+| Keep the tree as `specimen/` | Delete it | It shows where the project started and it's the more lifelike single-cell version. [Nina: confirm] |
+| Rule switches | Only listing the numbers | Switching a rule off is the most direct answer to "how much needs a designer": you see exactly what each rule builds. |
+| No switch for sense, move or leave a trail | Six switches | With any of those off nothing happens, so the switch would only show a blank screen. |
+| Per-flake generated oats | 12 fixed sprites | I asked for this. The sprites read as chips, not oats. |
+| Four sliders that multiply the whole pattern | One slider per colony per number (up to 12) | Twelve sliders is too many to read. Resetting to ×1 on a new pattern keeps "pattern No. 3" meaning the same thing. [Nina: confirm] |
+| Food that gets eaten by crowding | Food that lasts forever | Roads only dissolve if the food runs out, which is what makes them feel alive. [Nina: confirm] |
+
+## Where I changed or overruled Claude
+
+- It made the tree sim the main site. I said it was the wrong slime mould and had it swap in the multi-colony piece.
+- Its oats looked like ruffled chips. I asked for oatmeal-looking flakes that differ each time.
+
+## What failed and what changed
+
+- **Guessed rule effects.** The first draft of the specimen's "switch a rule off" table was written from guesses, and the entries for "avoid where you've been" and "eat" were wrong. We replaced the guesses with measurements by stepping the sim with each rule off (slime-avoiding off: about 18% less of the dish covered).
+- **The GIF didn't match its description.** The README said 540 px, 12 fps and under 7 MB. The actual file was 480 px, 10 fps, 12.5 seconds and 9.1 MB, longer than the 3–6 seconds the brief asks for. It's now a 6-second loop of the road forming (about 6.2 MB), and the README says what it actually is.
+- **Credits named rules that weren't there.** "Feed and carry", "give up", "one-in-five explorers", the crowding rule and a "Field substrate" came from the foraging rewrite or from reference notes, not from the piece people actually see. I cut them and listed the specimen's real five rules instead.
+
+## Limitations
+
+- It's an agent model (Jones), not a biology model. There's no flow through tubes, so it doesn't actually solve shortest paths the way the Tokyo rail experiment shows. That's the hook, not a claim.
+- Oats you drop aren't seeded, so only the starting pattern is reproducible, not a whole session.
+- It needs WebGL2. Phones get fewer tips (about 600k instead of up to 1.4 million).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![](docs/process/tree_vs_colonies.jpg) | The specimen's single colony (left) and the rival colonies (right). |
+| ![](docs/process/oats_before_after.jpg) | The first sprite oats (left) and per-flake oats (right). |
+| ![](docs/process/avoid_on_off.jpg) | Pattern No. 3 with "avoid other colonies" on (left) and off (right). |
+| ![](docs/process/reach_slider.jpg) | Pattern No. 1 with the reach slider at ×1 (left) and ×0.4 (right). |

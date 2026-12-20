@@ -1,93 +1,168 @@
 # Physarum
 
-**DESIGN 4197 · Final Project 1 · Nina Drummond**
+DESIGN 4197 · Final Project 1 · Nina Drummond
 
-**▶ Live site:** https://ninaa26.github.io/slime-mold/
-**The specimen** (a single, lifelike colony on a recursive tree): https://ninaa26.github.io/slime-mold/specimen/
+**Live site:** https://ninaa26.github.io/slime-mold/
+**The specimen** (one colony on a recursive tree, my first version): https://ninaa26.github.io/slime-mold/specimen/
 
 ![Slime mould colonies build a road along a line of oat flakes](physarum.gif)
 
-*Physarum polycephalum*, a slime mould, is one cell with millions of nuclei and no nervous system, yet it builds efficient networks between food. Here about a million sensing tips, split into rival colonies, each follow the same six rules. Every colour is a colony.
+*6-second loop: a line of oats lands and two colonies turn it into a road.*
 
-**The question.** How much of what looks designed needs a designer? Nothing here has a plan or sees the whole. The networks, borders and roads come from tips that smell only a few pixels ahead, and from colonies that know each other only through what they leave behind.
+*Physarum polycephalum* is a slime mould. It's one cell with millions of nuclei and no nervous system, but it still builds efficient networks between pieces of food. In this piece about a million tiny sensing tips, split into two or three rival colonies, all follow the same six rules. Each colour is a colony.
+
+[Nina: confirm — add one line in your own words on why slime mould, or this question, matters to you. Leave it out if there isn't a true one.]
+
+## The question
+
+How much of what looks designed needs a designer? Nothing here has a plan or sees the whole screen. The networks, borders and roads come from tips that only smell a few pixels ahead, and from colonies that only know about each other through the trails they leave.
+
+## What's new here
+
+The base rules (sense, turn, move, leave a trail, spread and fade) are Jeff Jones's 2010 Physarum model. The idea of several colonies that like their own trail and dislike the others' comes from Michael Fogleman's multi-species version, and I picked the colour palettes by eye from his images. What I added on top:
+
+- Oats you drop yourself. Each flake gives off a scent all the colonies follow (a known trick, see ProgrammingChaos), but here the flake also gets eaten away by how crowded it is, so a line of oats turns into a road and then the road dissolves once the food is gone.
+- Rule switches as the argument. You can turn off four of the rules one at a time and see which part of the "design" each one is responsible for.
+- Four sliders that bend the numbers behind a pattern without losing the pattern.
+- Oat flakes generated one by one from their own seed, so none look alike.
+- The specimen: my first version, a single colony foraging on a recursive tree, kept as a companion piece.
 
 ## The rules, in plain language
+
 1. **Sense.** Each tip smells three spots ahead of it: left, straight and right.
-2. **Turn.** It turns toward the strongest smell. Its own colony's trail smells good; other colonies' trails smell bad.
-3. **Move.** It takes one step forward. The screen has no edges: leave one side, arrive on the other.
+2. **Turn.** It turns toward the strongest smell. Its own colony's trail smells good. Other colonies' trails smell bad.
+3. **Move.** It takes one step forward. The screen has no edges, so leaving one side puts you on the other.
 4. **Leave a trail.** It drops a little of its colony's chemical where it stands.
 5. **Spread and fade.** Every trail blurs into its neighbours and fades a little each step.
-6. **Food.** Oat flakes give off a scent every colony follows. The colonies race to a flake, crowd it and eat it away, then their networks relax.
+6. **Food.** Oat flakes give off a scent every colony follows. The colonies race to a flake, crowd it and eat it away, and then their networks relax.
 
 ## What emerges (nobody coded this)
-- **Networks.** No tip knows the pattern, yet each colony weaves a branching web of veins.
-- **Territories.** Because rival trails smell bad, each colony threads its network through the gaps the others leave.
-- **Roads.** Lay a line of oat flakes and the colonies build a road along it, then dissolve it once the food is eaten.
-- **Healing.** Stir a hole into the network and it closes up again.
+
+None of the rules mention networks, borders or roads. They show up anyway:
+
+- Each colony weaves a branching web of veins, even though no tip knows the pattern.
+- Because rival trails smell bad, each colony threads its web through the gaps the others leave, and dark seams form between them.
+- A line of oats becomes a road, which falls apart after the food is eaten.
+- If you stir a hole into the network it closes back up.
 
 ## Switch a rule off
-The "How it grows" panel has a switch for each rule that shapes the design. Keys 1 to 4 work too. Each switch shows what that rule is responsible for:
 
-| Rule switched off | What happens |
+There are six rules but only four switches. Sense, move and leave a trail are the machinery: switch any of them off and nothing happens at all, which doesn't teach you anything. Rule 2 has two halves (follow your own trail, avoid the others), so it gets two switches. The switches are in the "How it grows" panel, or use keys 1 to 4.
+
+| Switch off | What happens |
 |---|---|
-| **1 · Follow your own trail** | No network forms. The tips scatter into a grainy fog. |
-| **2 · Avoid other colonies** | The borders disappear. The colonies grow straight through each other. |
-| **3 · Spread and fade** | Nothing is forgotten. Old paths never close and the dish silts up into blobs. |
-| **4 · Smell food** | The colonies ignore the oats, so no roads form. |
+| 1 · Follow your own trail (rule 2) | No network forms. The tips scatter into a grainy fog. |
+| 2 · Avoid other colonies (rule 2) | The borders disappear and the colonies grow straight through each other. |
+| 3 · Spread and fade (rule 5) | Nothing gets forgotten. Old paths never close and the dish silts up into blobs. |
+| 4 · Smell food (rule 6) | The colonies ignore the oats, so no roads form. |
 
-## The oats
-Every flake is generated on the spot from its own random seed, so no two are alike. Each one is a height field lit per pixel. It has a ragged, egg-shaped outline (sometimes broken), the crease down its middle, faint lengthwise striations from the roller, a curled golden rim, mottled cream-to-toast colour, and sometimes a strip of bran or a germ scar.
+![Same pattern with "avoid other colonies" on (left) and off (right)](docs/process/avoid_on_off.jpg)
+
+*Pattern No. 3 after the same number of steps. Left: avoid on, so each colony keeps to its own channels. Right: avoid off, and the three colonies tangle through each other.*
+
+## Tune it
+
+Under "Tune it" in the panel there are four sliders. Each one multiplies a number for every colony at once, from ×0.25 to ×2:
+
+- **Sensor angle:** how wide apart the left and right sensors look.
+- **Reach:** how far ahead each tip smells.
+- **Turn:** how sharply a tip turns each step.
+- **Fade:** how fast trails disappear.
+
+The table above the sliders shows the actual values. Picking a new pattern sets the sliders back to ×1, so a pattern number always means the same thing.
+
+![Pattern No. 1 with reach at ×1 (left) and ×0.4 (right)](docs/process/reach_slider.jpg)
+
+*Shorter reach makes smaller cells: the tips can only "see" nearby trail, so the web gets finer.*
 
 ## Controls
+
 | Input | Effect |
 |---|---|
-| **Click** | Drop an oat flake and watch the colonies compete for it |
-| **Drag** | Lay a line of oat flakes: the colonies build a road along it |
-| **Shift-drag** | Stir the colonies: the holes you carve heal |
-| **‹ ›** | Step through numbered patterns. Each number always grows the same rules (Tidepool, Ember, Moss, Coral, Marigold, Lichen, Plasmodium, Kelp, …) |
-| **1 2 3 4** | Switch a rule off or on: follow, avoid, fade, food |
-| **Space · R · H** | Pause, start again, hide everything |
+| Click | Drop an oat flake and watch the colonies compete for it |
+| Drag | Lay a line of oat flakes. The colonies build a road along it |
+| Shift-drag | Stir the colonies. The holes you carve heal |
+| ‹ › | Step through numbered patterns. Each number always grows the same way (Tidepool, Ember, Moss, Coral, Marigold, Lichen, Plasmodium, Kelp, …) |
+| 1 2 3 4 | Switch a rule off or on: follow, avoid, fade, food |
+| Sliders | Scale sensor angle, reach, turn and fade (see "Tune it") |
+| Space · R · H | Pause, start again, hide everything |
 
-Each pattern changes the colony count and four numbers per colony (sensor angle, reach, turn and fade), shown in the "How it grows" panel. Same rules, different parameters, very different networks.
+A pattern sets the number of colonies and four numbers for each one (sensor angle, reach, turn and fade). Same rules, different numbers, very different networks.
+
+## The oats
+
+The real slime mould experiments (like Nakagaki's maze) fed it oat flakes, so that's the food here too. Each flake is drawn on the spot from its own random seed, so no two look the same. It's a small height map lit from one side, with the crease down the middle, faint ridges from the roller and a mottled cream-to-toast colour.
 
 ## The specimen
-[`specimen/`](specimen/) is the companion piece: one colony that behaves like the living cell. It forages for food on a recursive tree (*The Nature of Code* 8.6), a Petri dish of oat flakes or leaf veins. A pale fan resolves into tubes, and you can switch each of its five rules off to see what that rule contributes.
+
+[`specimen/`](specimen/) is where this started: one colony that acts more like the living cell, foraging across a recursive tree (*The Nature of Code* 8.6), a dish of oat flakes or leaf veins. A pale fan spreads out and turns into tubes behind it. It has five rules, and you can switch each one off:
+
+1. **Sense and steer.** Each tip smells three points ahead and turns toward the strongest.
+2. **Lay tube.** It leaves trail where it steps, more on food than on bare ground, so used paths get stronger.
+3. **Forget.** Trails spread and fade. Tubes nobody uses disappear.
+4. **Avoid where you've been.** It leaves slime behind and dislikes the smell of it, so it keeps exploring.
+5. **Eat.** Food it reaches gets used up, and a few tips hop back onto food the colony has already found.
+
+## Process and critique
+
+The short version is below. The longer one, with what changed between versions, is in [PROCESS.md](PROCESS.md).
+
+Claude Code wrote the code (every commit is co-authored with it). The calls below are where the piece changed direction.
+
+- **One colony on a tree → rival colonies on an open field.** The first version was the specimen. When I was getting the submission ready, Claude set the tree version up as the main site, and I told it that was the wrong slime mould: the piece I meant was the multi-colony one. The tree moved to `specimen/`. [Nina: confirm the reason — e.g. that colonies sensing each other fit the week 4 "two systems sensing each other" prompt better.]
+- **Chip-looking oats → oatmeal oats.** The first oats were 12 pre-drawn sprites with ruffled edges. I asked for them to be photorealistic and a bit different every time, like an oatmeal oat and not like a Ruffles chip. Now each flake is generated from its own seed.
+- **Rule switches instead of only showing numbers.** Being able to switch a rule off is the clearest way to answer the question, because you see exactly what each rule builds.
+- **Sliders as multipliers.** An earlier foraging version swapped its sliders for a minimal dock, and the main piece only listed its numbers. I added four sliders back, but as multipliers on the whole pattern instead of twelve per-colony sliders, and they reset when you change pattern so the numbered patterns stay reproducible. [Nina: confirm this is your call.]
+
+**Something that failed.** The first table of what each specimen rule does was written from guesses, and two of the guesses ("avoid where you've been" and "eat") were wrong. We fixed it by running the sim with each rule off and measuring instead (for example, with slime-avoiding off the colony covers about 18% less of the dish). The README also used to describe a GIF that didn't exist anymore (540 px, under 7 MB). The real file was 12.5 seconds and 9.1 MB, so I cut it to a 6-second loop and wrote down what it actually is.
+
+**A limitation.** This is Jones's agent model, not the biology. There's no flow through the tubes, so the networks don't actually find shortest paths between oats the way the real mould does in the Tokyo rail experiment. That comparison is an analogy, not something the sim proves. It also needs WebGL2 and a decent GPU, and the oats you drop aren't seeded, so a session with oats can't be replayed exactly.
+
+![Before and after: the first oat sprites (left) and the per-flake oats (right)](docs/process/oats_before_after.jpg)
+
+![Before and after: the specimen's single colony on a tree (left) and the rival colonies (right)](docs/process/tree_vs_colonies.jpg)
 
 ## Inspiration and credits
 
-**Science (the rules and behaviour)**
-- Jones (2010), *Characteristics of pattern formation and evolution in approximations of Physarum transport networks*, Artificial Life. The core rules (sense, turn, move, deposit, diffuse and fade), the parameters, and the crowding rule in the specimen.
-- Tero et al. (2010), *Rules for biologically inspired adaptive network design*, Science (the Tokyo rail experiment). Tubes that carry flow thicken: the "feed and carry" rule. Coverage: [Science](https://www.science.org/content/article/ride-slime-mold-express), [ScienceDaily](https://www.sciencedaily.com/releases/2010/01/100121141051.htm).
-- Nakagaki, Yamada & Tóth (2000), *Maze-solving by an amoeboid organism*, Nature. Oat flakes as food and shortest-path pruning.
-- Reid et al. (2012), PNAS. The slime trail as external memory, so the mould avoids its own old slime.
-- Tero, Kobayashi & Nakagaki (2007) and Kamiya (1959). Tube adaptation and shuttle streaming.
-- [A bottom-up model of Physarum foraging (arXiv 2412.19790)](https://arxiv.org/html/2412.19790). An expanding front keeps exploring while the network behind it refines: the one-in-five explorers.
-- [Speed–accuracy trade-offs in Physarum foraging](https://pmc.ncbi.nlm.nih.gov/articles/PMC3025689/). Pulling back from food it doesn't prefer: the "give up" rule.
+**Science**
+- Jones (2010), *Characteristics of pattern formation and evolution in approximations of Physarum transport networks*, Artificial Life. The core rules (sense, turn, move, deposit, spread and fade) and the parameter names.
+- Tero et al. (2010), *Rules for biologically inspired adaptive network design*, Science. The Tokyo rail experiment behind the question. Coverage: [Science](https://www.science.org/content/article/ride-slime-mold-express), [ScienceDaily](https://www.sciencedaily.com/releases/2010/01/100121141051.htm).
+- Nakagaki, Yamada & Tóth (2000), *Maze-solving by an amoeboid organism*, Nature. Oat flakes as food.
+- Reid et al. (2012), PNAS. The slime trail as outside memory: the specimen's "avoid where you've been" rule.
+- Tero, Kobayashi & Nakagaki (2007) and Kamiya (1959). Tubes that carry flow thicken and pulse: the specimen's "lay tube" rule and the way its tubes throb.
 
 **Simulations and code**
-- Michael Fogleman, [physarum](https://github.com/fogleman/physarum), a multi-species simulation in Go. The rival-colony idea and the look (palettes picked by eye from its images).
+- Michael Fogleman, [physarum](https://github.com/fogleman/physarum), a multi-species simulation in Go. The rival-colony idea and the palettes.
 - Sage Jenson (2019), [Physarum](https://cargocollective.com/sagejenson/physarum). The classic explanation of Jones's model.
-- Patt Vira, [Slime Molds (Physarum)](https://www.pattvira.com/coding-tutorials/v/slime-molds-physarum), p5.js coding tutorial. The three-sensor setup.
-- ProgrammingChaos, [Physarum simulations: programming slime molds](https://www.programmingchaos.dev/physarum-simulations-programming-slime-molds/). Food that gives off a scent: the oat scent.
-- [nicoptere/physarum](https://github.com/nicoptere/physarum), a WebGL version with drag-to-draw interaction.
-- [DavidMcLaughlin208/SlimeMoldPhysarum](https://github.com/DavidMcLaughlin208/SlimeMoldPhysarum). A million particles on the GPU is realistic.
-- Daniel Shiffman, *The Nature of Code*, 8.6. The recursive tree used as the substrate in the first specimen.
+- Patt Vira, [Slime Molds (Physarum)](https://www.pattvira.com/coding-tutorials/v/slime-molds-physarum), p5.js tutorial. The three-sensor setup.
+- ProgrammingChaos, [Physarum simulations: programming slime molds](https://www.programmingchaos.dev/physarum-simulations-programming-slime-molds/). Food that gives off a scent.
+- [nicoptere/physarum](https://github.com/nicoptere/physarum), a WebGL version with drag-to-draw.
+- [DavidMcLaughlin208/SlimeMoldPhysarum](https://github.com/DavidMcLaughlin208/SlimeMoldPhysarum). Showed that a million particles on the GPU is realistic.
+- Daniel Shiffman, *The Nature of Code*, 8.6. The recursive tree in the specimen.
 
 **Visual references**
-- Wikimedia Commons photographs of living plasmodia (the yellow).
-- Reference images for the cellular-mesh Field substrate and the colony palettes.
+- Wikimedia Commons photographs of living plasmodia (the specimen's yellow).
 
 Built with Claude Code.
 
 ## Tech
-A single HTML file with WebGL2: agent positions live in textures and step on the GPU, which is how about a million tips run in real time. Needs a browser with WebGL2 (any current Chrome, Safari, Firefox or Edge).
+
+One HTML file with WebGL2. Each tip's position lives in a texture and updates on the GPU, which is how about a million of them run in real time (fewer on a phone). It needs a browser with WebGL2, which is any current Chrome, Safari, Firefox or Edge.
 
 ## Re-rendering the GIF
+
 ```bash
 python3 tools/capture_server.py        # serves the repo on http://127.0.0.1:8777
 ```
-Open `http://127.0.0.1:8777/index.html?rec` (main piece) or `/specimen/index.html?rec` and let it run. The page POSTs each frame to `/frame`, which saves it into `.frames/`. Then:
+
+Open `http://127.0.0.1:8777/index.html?rec` (or `/specimen/index.html?rec`) and let it run. The page POSTs each frame to `/frame`, which saves it into `.frames/`. Then turn the frames into a video or GIF, for example:
+
 ```bash
-python3 tools/make_gif.py .frames out.gif     # or ffmpeg for a smaller file
+python3 tools/make_gif.py .frames out.gif
 ```
-`physarum.gif` was encoded with ffmpeg at 540 px and 12 fps to keep it under 7 MB.
+
+`physarum.mp4` is the full 12.5-second capture (1080 px, 12 fps). `physarum.gif` is seconds 2.5 to 8.5 of it: 480 px wide, 10 fps, 6 seconds, set to loop forever, about 6.2 MB. It was cut with:
+
+```bash
+ffmpeg -ss 2.5 -t 6 -i physarum.mp4 -vf "fps=10,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" -loop 0 physarum.gif
+```
