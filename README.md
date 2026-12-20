@@ -11,7 +11,7 @@ DESIGN 4197 · Final Project 1 · Nina Drummond
 
 *Physarum polycephalum* is a slime mould. It's one cell with millions of nuclei and no nervous system, but it still builds efficient networks between pieces of food. In this piece about a million tiny sensing tips, split into two or three rival colonies, all follow the same six rules. Each colour is a colony.
 
-[Nina: confirm — add one line in your own words on why slime mould, or this question, matters to you. Leave it out if there isn't a true one.]
+I study biological engineering and design, so I spend a lot of time being the designer. A slime mould got my attention because it does something that looks like design work, linking up food sources efficiently, with nobody in charge. I wanted to see how much of that I could get out of a handful of rules.
 
 ## The question
 
@@ -109,10 +109,11 @@ The short version is below. The longer one, with what changed between versions, 
 
 Claude Code wrote the code (every commit is co-authored with it). The calls below are where the piece changed direction.
 
-- **One colony on a tree → rival colonies on an open field.** The first version was the specimen. When I was getting the submission ready, Claude set the tree version up as the main site, and I told it that was the wrong slime mould: the piece I meant was the multi-colony one. The tree moved to `specimen/`. [Nina: confirm the reason — e.g. that colonies sensing each other fit the week 4 "two systems sensing each other" prompt better.]
+- **One colony on a tree → rival colonies on an open field.** The first version was the specimen. When I was getting the submission ready, Claude set the tree version up as the main site, and I told it that was the wrong slime mould: the piece I meant was the multi-colony one. The tree moved to `specimen/`. One colony on a tree makes a nice network, but it only answers half the question, because a single colony never has to negotiate with anything. With rival colonies every border is something nobody drew, and the colonies only know about each other through their trails, which is also the week 4 prompt about two systems sensing each other. The borders ended up being the best evidence for the thesis.
 - **Chip-looking oats → oatmeal oats.** The first oats were 12 pre-drawn sprites with ruffled edges. I asked for them to be photorealistic and a bit different every time, like an oatmeal oat and not like a Ruffles chip. Now each flake is generated from its own seed.
 - **Rule switches instead of only showing numbers.** Being able to switch a rule off is the clearest way to answer the question, because you see exactly what each rule builds.
-- **Sliders as multipliers.** An earlier foraging version swapped its sliders for a minimal dock, and the main piece only listed its numbers. I added four sliders back, but as multipliers on the whole pattern instead of twelve per-colony sliders, and they reset when you change pattern so the numbered patterns stay reproducible. [Nina: confirm this is your call.]
+- **Sliders as multipliers.** An earlier foraging version swapped its sliders for a minimal dock, and the main piece only listed its numbers. I added four sliders back, but as multipliers on the whole pattern instead of twelve per-colony sliders, and they reset when you change pattern so the numbered patterns stay reproducible. Twelve sliders would have buried the panel, and I wanted the patterns to stay part of the piece.
+- **Food that gets eaten.** If oats lasted forever, a road would just be a permanent line I drew. Having the colonies eat a flake faster the more crowded it is means they take the road apart themselves once the food is gone, so it looks like a decision even though nothing decided it.
 
 **Something that failed.** The first table of what each specimen rule does was written from guesses, and two of the guesses ("avoid where you've been" and "eat") were wrong. We fixed it by running the sim with each rule off and measuring instead (for example, with slime-avoiding off the colony covers about 18% less of the dish). The README also used to describe a GIF that didn't exist anymore (540 px, under 7 MB). The real file was 12.5 seconds and 9.1 MB, so I cut it to a 6-second loop and wrote down what it actually is.
 

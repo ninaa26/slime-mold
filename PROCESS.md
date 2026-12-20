@@ -1,6 +1,6 @@
 # Process notes
 
-How this piece got from a single slime mould on a tree to rival colonies, based on the commit history and my sessions with Claude Code. Claude Code wrote the code. Anything marked [Nina: confirm] still needs me to check it's true.
+How this piece got from a single slime mould on a tree to rival colonies, based on the commit history and my sessions with Claude Code. Claude Code wrote the code. The decisions below are mine.
 
 ## The versions
 
@@ -16,13 +16,13 @@ How this piece got from a single slime mould on a tree to rival colonies, based 
 
 | Decision | Rejected alternative | Why |
 |---|---|---|
-| Rival colonies as the main piece | The single colony on a tree | I told Claude the tree was the wrong one when it set that up as the main site. [Nina: confirm the reason — e.g. colonies sensing each other through their trails matched the week 4 "two systems sensing each other" note.] |
-| Keep the tree as `specimen/` | Delete it | It shows where the project started and it's the more lifelike single-cell version. [Nina: confirm] |
+| Rival colonies as the main piece | The single colony on a tree | One colony only answers half the question: it never has to negotiate with anything. Rival colonies make borders nobody drew, and they only sense each other through their trails, which is the week 4 "two systems sensing each other" prompt. I told Claude the tree was the wrong one when it set that up as the main site. |
+| Keep the tree as `specimen/` | Delete it | It's where the project started, and it's closer to the real cell (a fan that turns into tubes), so it works as the organism next to the argument. |
 | Rule switches | Only listing the numbers | Switching a rule off is the most direct answer to "how much needs a designer": you see exactly what each rule builds. |
 | No switch for sense, move or leave a trail | Six switches | With any of those off nothing happens, so the switch would only show a blank screen. |
 | Per-flake generated oats | 12 fixed sprites | I asked for this. The sprites read as chips, not oats. |
-| Four sliders that multiply the whole pattern | One slider per colony per number (up to 12) | Twelve sliders is too many to read. Resetting to ×1 on a new pattern keeps "pattern No. 3" meaning the same thing. [Nina: confirm] |
-| Food that gets eaten by crowding | Food that lasts forever | Roads only dissolve if the food runs out, which is what makes them feel alive. [Nina: confirm] |
+| Four sliders that multiply the whole pattern | One slider per colony per number (up to 12) | Twelve sliders is too many to read. Resetting to ×1 on a new pattern keeps "pattern No. 3" meaning the same thing. |
+| Food that gets eaten by crowding | Food that lasts forever | If food lasted forever a road would just be a line I drew. Eating faster when crowded means the colonies take the road apart themselves once the food is gone. |
 
 ## Where I changed or overruled Claude
 
