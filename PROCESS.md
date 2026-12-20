@@ -10,7 +10,7 @@ How this piece got from a single slime mould on a tree to rival colonies, based 
 4. **Getting the tree version ready to hand in.** A Pages entry point, a plain-language rules panel, switches to turn its rules off, a phone layout, and a README. All of this was done on the tree version first.
 5. **The main site swap.** Claude had set the tree version up as the main site. I said that was the wrong slime mould and pointed it at the multi-colony piece. That piece became `index.html` and the tree became `specimen/`.
 6. **Real oats.** The oats were 12 pre-drawn sprites that looked like chips. I asked for photorealistic flakes that are a little different every time, like an oatmeal oat and not like a Ruffles chip. Each flake is now generated from its own seed.
-7. **This round of fixes** (after feedback): four sliders, a clearer explanation of why there are four switches for six rules, a "What's new here" section, credits that only name rules that exist, a GIF cut to a 6-second loop, and these notes.
+7. **Making it explainable.** Four sliders that bend a pattern without losing it, a note on why six rules only get four switches, and a "What's new here" section that separates what I added from what I borrowed.
 
 ## Decisions and what I didn't pick
 
@@ -29,11 +29,19 @@ How this piece got from a single slime mould on a tree to rival colonies, based 
 - It made the tree sim the main site. I said it was the wrong slime mould and had it swap in the multi-colony piece.
 - Its oats looked like ruffled chips. I asked for oatmeal-looking flakes that differ each time.
 
+What I actually typed (copied as is):
+
+> this is the wrong slime mold thing
+
+> wait make the oat photorealistic but still clighly different w each one u generate
+
+> like oatmeal oat not like ruffils chip
+
 ## What failed and what changed
 
-- **Guessed rule effects.** The first draft of the specimen's "switch a rule off" table was written from guesses, and the entries for "avoid where you've been" and "eat" were wrong. We replaced the guesses with measurements by stepping the sim with each rule off (slime-avoiding off: about 18% less of the dish covered).
-- **The GIF didn't match its description.** The README said 540 px, 12 fps and under 7 MB. The actual file was 480 px, 10 fps, 12.5 seconds and 9.1 MB, longer than the 3–6 seconds the brief asks for. It's now a 6-second loop of the road forming (about 6.2 MB), and the README says what it actually is.
-- **Credits named rules that weren't there.** "Feed and carry", "give up", "one-in-five explorers", the crowding rule and a "Field substrate" came from the foraging rewrite or from reference notes, not from the piece people actually see. I cut them and listed the specimen's real five rules instead.
+- **Oats that looked like chips.** The first oats were 12 pre-drawn sprites with ragged, ridged edges. On screen they read as potato chips, which pulled attention off the colonies and made the dish look like a snack instead of an experiment. Each flake is now generated from its own seed with the crease, roller marks and colour of a real rolled oat.
+- **No roads.** In the first version with food you could only drop one flake at a time, and dragging stirred the colonies. They swarmed each dot, ate it and moved on, so nothing like a road ever formed. Making drag lay a line of evenly spaced flakes is what made roads appear, and stirring moved to shift-drag.
+- **Guessed rule effects.** The first table of what each specimen rule does was written from guesses, and the entries for "avoid where you've been" and "eat" were wrong. We replaced them with measurements by stepping the sim with each rule off (slime-avoiding off: about 18% less of the dish covered).
 
 ## Limitations
 
