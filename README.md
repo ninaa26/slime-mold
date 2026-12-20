@@ -95,7 +95,7 @@ The real slime mould experiments (like Nakagaki's maze) fed it oat flakes, so th
 
 ## The specimen
 
-[`specimen/`](specimen/) is where this started: one colony that acts more like the living cell, foraging across a recursive tree (*The Nature of Code* 8.6), a dish of oat flakes or leaf veins. A pale fan spreads out and turns into tubes behind it. It has five rules, and you can switch each one off:
+[`specimen/`](specimen/) is where this started: one colony foraging across a recursive tree (*The Nature of Code* 8.6), a dish of oat flakes or leaf veins. A pale fan spreads out and turns into tubes behind it. It has five rules, and you can switch each one off:
 
 1. **Sense and steer.** Each tip smells three points ahead and turns toward the strongest.
 2. **Lay tube.** It leaves trail where it steps, more on food than on bare ground, so used paths get stronger.
@@ -109,8 +109,8 @@ The short version is below. The longer one, with what changed between versions, 
 
 Claude Code wrote the code (every commit is co-authored with it). The calls below are where the piece changed direction.
 
-- **One colony on a tree → rival colonies on an open field.** The first version was the specimen. When I was getting the submission ready, Claude set the tree version up as the main site, and I told it "this is the wrong slime mold thing": the piece I meant was the multi-colony one. The tree moved to `specimen/`. One colony on a tree makes a nice network, but it only answers half the question, because a single colony never has to negotiate with anything. With rival colonies every border is something nobody drew, and the colonies only know about each other through their trails, which is also the week 4 prompt about two systems sensing each other. The borders ended up being the best evidence for the thesis.
-- **Chip-looking oats → oatmeal oats.** The first oats were 12 pre-drawn sprites with ruffled edges. My prompts were "make the oat photorealistic but still clighly different w each one u generate" and then "like oatmeal oat not like ruffils chip". Now each flake is generated from its own seed.
+- **The yellow tree → rival colonies.** My first version was a single yellow colony growing over a recursive tree. It looked artificial and I didn't like how it looked. I wanted something based on real science and as close to the real thing as I could get, so the main piece runs a published Physarum model (Jones 2010) instead of something shaped to look like a slime mould. It also just looks a lot better. When I was getting the submission ready, Claude set the tree version up as the main site, so I told it that was the wrong one and had it swap in the multi-colony piece. The tree moved to `specimen/`.
+- **Chip-looking oats → oatmeal oats.** The first oats were 12 pre-drawn sprites with ruffled edges. I asked for oats that look photorealistic, like real oatmeal flakes instead of chips, and a little different every time. Now each flake is generated from its own seed.
 - **Rule switches instead of only showing numbers.** Being able to switch a rule off is the clearest way to answer the question, because you see exactly what each rule builds.
 - **Sliders as multipliers.** An earlier foraging version swapped its sliders for a minimal dock, and the main piece only listed its numbers. I added four sliders back, but as multipliers on the whole pattern instead of twelve per-colony sliders, and they reset when you change pattern so the numbered patterns stay reproducible. Twelve sliders would have buried the panel, and I wanted the patterns to stay part of the piece.
 - **Food that gets eaten.** If oats lasted forever, a road would just be a permanent line I drew. Having the colonies eat a flake faster the more crowded it is means they take the road apart themselves once the food is gone, so it looks like a decision even though nothing decided it.

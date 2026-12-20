@@ -8,15 +8,15 @@ How this piece got from a single slime mould on a tree to rival colonies, based 
 2. **A foraging rewrite (side branch, not kept).** This version tried to act more like the real organism: tips carried food so busy routes thickened, starving tips pulled back, one tip in five kept exploring, and spots got crowded. It also dropped the sliders and panels for a quieter dock and a "How it grows" sheet. None of those extra rules made it into the final piece.
 3. **Rival colonies on the GPU.** About a million tips in two or three colonies, each following its own trail and avoiding the others', in WebGL2. Clicking drops an oat flake, which every colony races for and eats. Dragging lays a line of oats, which the colonies turn into a road. Shift-drag stirs.
 4. **The main site swap.** Claude had set the tree version up as the main site. I said that was the wrong slime mould and pointed it at the multi-colony piece. That piece became `index.html` and the tree became `specimen/`.
-5. **Real oats.** The oats were 12 pre-drawn sprites that looked like chips. I asked for photorealistic flakes that are a little different every time, like an oatmeal oat and not like a Ruffles chip. Each flake is now generated from its own seed.
+5. **Real oats.** The oats were 12 pre-drawn sprites that looked like chips. I asked for photorealistic flakes that are a little different every time, like real oatmeal flakes instead of chips. Each flake is now generated from its own seed.
 6. **Making it explainable.** A plain-language rules panel and switches that turn rules off (tried first on the tree version), a phone layout, four sliders that bend a pattern without losing it, a note on why six rules only get four switches, and a "What's new here" section that separates what I added from what I borrowed.
 
 ## Decisions and what I didn't pick
 
 | Decision | Rejected alternative | Why |
 |---|---|---|
-| Rival colonies as the main piece | The single colony on a tree | One colony only answers half the question: it never has to negotiate with anything. Rival colonies make borders nobody drew, and they only sense each other through their trails, which is the week 4 "two systems sensing each other" prompt. I told Claude the tree was the wrong one when it set that up as the main site. |
-| Keep the tree as `specimen/` | Delete it | It's where the project started, and it's closer to the real cell (a fan that turns into tubes), so it works as the organism next to the argument. |
+| Rival colonies as the main piece | The single yellow colony on a tree | The tree looked artificial and I didn't like how it looked. I wanted something based on real science and as close to the real organism as I could get, running a published model (Jones 2010). The colonies look a lot better too. I told Claude the tree was the wrong one when it set that up as the main site. |
+| Keep the tree as `specimen/` | Delete it | It's where the project started, so I kept it as a record of the first version. |
 | Rule switches | Only listing the numbers | Switching a rule off is the most direct answer to "how much needs a designer": you see exactly what each rule builds. |
 | No switch for sense, move or leave a trail | Six switches | With any of those off nothing happens, so the switch would only show a blank screen. |
 | Per-flake generated oats | 12 fixed sprites | I asked for this. The sprites read as chips, not oats. |
@@ -27,14 +27,6 @@ How this piece got from a single slime mould on a tree to rival colonies, based 
 
 - It made the tree sim the main site. I said it was the wrong slime mould and had it swap in the multi-colony piece.
 - Its oats looked like ruffled chips. I asked for oatmeal-looking flakes that differ each time.
-
-What I actually typed (copied as is):
-
-> this is the wrong slime mold thing
-
-> wait make the oat photorealistic but still clighly different w each one u generate
-
-> like oatmeal oat not like ruffils chip
 
 ## What failed and what changed
 
