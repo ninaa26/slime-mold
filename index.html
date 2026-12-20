@@ -105,6 +105,7 @@
   #sheet .note{font-size:13.5px;line-height:1.55;color:var(--ink-2);margin:0}
   #sheet .refs{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55;color:var(--ink-3);display:grid;gap:6px}
   #sheet .refs i{color:var(--ink-2)}
+  #sheet .refs li{display:block} #sheet .refs li::before{content:none}
   #sheet .by{margin-top:26px;font-size:12.5px;color:var(--ink-3)}
   #sheet .q{margin:0 0 22px;padding:14px 16px;border:1px solid var(--hair);border-radius:12px;
     font-size:14px;line-height:1.55;color:var(--ink-2)}
@@ -123,6 +124,13 @@
   #rules .fx{font-size:12.5px;line-height:1.45;color:var(--ink-3)}
   #rules button[aria-pressed=false]{border-color:rgba(233,217,74,.4);background:rgba(233,217,74,.05)}
   #rules button[aria-pressed=false] .fx{color:var(--ink-2)}
+  #tune{display:grid;gap:10px;margin-top:12px}
+  #tune label{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+  #tune .nm{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+  #tune .fx{grid-column:1/-1;font-size:12.5px;color:var(--ink-3);order:3}
+  #tune input{grid-column:1;width:100%;accent-color:var(--accent);order:4}
+  #tune output{grid-column:2;font-family:var(--mono);font-size:11px;color:var(--ink-2);order:5;min-width:44px;text-align:right}
+  #tune button{justify-self:start;padding:6px 12px;border:1px solid var(--hair);border-radius:999px;color:var(--ink-2);font-family:var(--mono);font-size:11px}
   #sheet ul.em{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--ink-2);display:grid;gap:6px}
   #offnote{color:var(--accent)}
 
@@ -190,6 +198,7 @@
   </ul>
 
   <h4>Switch a rule off</h4>
+  <p class="note">Sense, move and leave a trail are the machinery: without any one of them nothing happens at all, so they have no switch. Rule 2 has two halves (follow your own, avoid the others), so the four switches cover rules 2, 5 and 6.</p>
   <div id="rules">
     <button data-r="follow" aria-pressed="true"><span class="sw"></span><span class="nm">Follow your own trail</span><span class="fx">Off: no network forms. Tips scatter into a grainy fog.</span></button>
     <button data-r="avoid" aria-pressed="true"><span class="sw"></span><span class="nm">Avoid other colonies</span><span class="fx">Off: the borders disappear and colonies grow through each other.</span></button>
@@ -203,6 +212,16 @@
     <tbody></tbody>
   </table>
 
+  <h4>Tune it</h4>
+  <p class="note">These scale the pattern's numbers for every colony. Picking a new pattern puts them back to ×1.</p>
+  <div id="tune">
+    <label><span class="nm">Sensor angle</span><span class="fx">how wide apart the side sensors look</span><input type="range" data-t="sa" min="0.25" max="2" step="0.05" value="1"><output>×1.00</output></label>
+    <label><span class="nm">Reach</span><span class="fx">how far ahead each tip smells</span><input type="range" data-t="sd" min="0.25" max="2" step="0.05" value="1"><output>×1.00</output></label>
+    <label><span class="nm">Turn</span><span class="fx">how sharply a tip turns each step</span><input type="range" data-t="ra" min="0.25" max="2" step="0.05" value="1"><output>×1.00</output></label>
+    <label><span class="nm">Fade</span><span class="fx">how fast trails disappear</span><input type="range" data-t="fade" min="0.25" max="2" step="0.05" value="1"><output>×1.00</output></label>
+    <button id="bTuneReset">Back to ×1</button>
+  </div>
+
   <h4>Try</h4>
   <dl>
     <dt>Click</dt><dd>Drop an oat flake and watch the colonies compete for it.</dd>
@@ -210,6 +229,7 @@
     <dt>Shift-drag</dt><dd>Stir the colonies. The holes you carve heal.</dd>
     <dt>‹ ›</dt><dd>Step through numbered patterns. Each number always grows the same rules.</dd>
     <dt>1 2 3 4</dt><dd>Switch a rule off or on: follow, avoid, fade, food.</dd>
+    <dt>Sliders</dt><dd>Under "Tune it": scale sensor angle, reach, turn and fade for every colony.</dd>
     <dt>Space · R · H</dt><dd>Pause, start again, hide everything.</dd>
   </dl>
 
@@ -471,6 +491,7 @@ const CURATED = [16, 24, 2, 9, 20, 13, 7, 14, 3, 15, 8, 11, 12, 5, 4, 6, 10, 17,
 function load(no) {
   patternNo = Math.max(1, no);
   cfg = makeConfig(patternNo <= CURATED.length ? CURATED[patternNo - 1] : patternNo + 100);
+  resetTune();
   seed();
   syncUI();
 }
@@ -649,7 +670,7 @@ function eat() {
   if (!oats.length) return;
   gl.bindFramebuffer(gl.FRAMEBUFFER, tF[ti]);
   const per = N / cfg.n / (W * H);
-  const tube = cfg.sp.slice(0, cfg.n).reduce((a, s) => a + s.dep * per / s.fade, 0) * 2.5;
+  const tube = cfg.eff.slice(0, cfg.n).reduce((a, s) => a + s.dep * per / s.fade, 0) * 2.5;
   let changed = false;
   for (const o of oats) {
     gl.readPixels(o.x | 0, o.y | 0, 1, 1, gl.RGBA, gl.FLOAT, readBuf);
@@ -663,8 +684,22 @@ function eat() {
 /* scent strength scaled to each pattern's own trail levels, so food matters in every pattern */
 function foodW() {
   const per = N / cfg.n / (W * H);
-  return Math.max(...cfg.sp.slice(0, cfg.n).map(s => s.dep * per / s.fade)) * 7;
+  return Math.max(...cfg.eff.slice(0, cfg.n).map(s => s.dep * per / s.fade)) * 7;
 }
+/* four sliders scale the pattern's own numbers for every colony at once (1 = the pattern as saved) */
+const TUNE = { sa: 1, sd: 1, ra: 1, fade: 1 };
+function applyTune() {
+  cfg.eff = cfg.sp.map(s => ({ ...s, sa: s.sa * TUNE.sa, sd: s.sd * TUNE.sd, ra: s.ra * TUNE.ra,
+    fade: Math.min(.9, s.fade * TUNE.fade) }));
+  document.querySelectorAll('#tune input').forEach(el => {
+    el.value = TUNE[el.dataset.t];
+    el.parentElement.querySelector('output').textContent = '×' + (+TUNE[el.dataset.t]).toFixed(2);
+  });
+  if (typeof syncUI === 'function' && $('#dNum')) syncUI();
+}
+function resetTune() { for (const k in TUNE) TUNE[k] = 1; applyTune(); }
+document.querySelectorAll('#tune input').forEach(el => el.oninput = () => { TUNE[el.dataset.t] = +el.value; applyTune(); });
+$('#bTuneReset').onclick = resetTune;
 /* each rule can be switched off, to show what it is responsible for */
 const RULE = { follow: true, avoid: true, fade: true, food: true };
 const RULE_KEYS = ['follow', 'avoid', 'fade', 'food'];
@@ -680,7 +715,7 @@ function syncRules() {
 function toggleRule(k) { RULE[k] = !RULE[k]; syncRules(); }
 document.querySelectorAll('#rules button').forEach(b => b.onclick = () => toggleRule(b.dataset.r));
 function step() {
-  const sp = cfg.sp, U = P_UPD.u;
+  const sp = cfg.eff, U = P_UPD.u;
   gl.bindVertexArray(VAO);
   gl.disable(gl.BLEND);
   // 1. sense, turn, move
@@ -722,7 +757,7 @@ function step() {
 }
 
 function render() {
-  const U = P_REN.u, pal = cfg.pal, sp = cfg.sp;
+  const U = P_REN.u, pal = cfg.pal, sp = cfg.eff;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
   gl.useProgram(P_REN.p); gl.bindVertexArray(VAO);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, trails[ti]); gl.uniform1i(U.uTrail, 0);
@@ -747,7 +782,7 @@ function syncUI() {
   $('#dNum').textContent = 'No. ' + patternNo;
   $('#mName').textContent = cfg.pal.name + ' · ' + cfg.n + ' colonies';
   $('#swatches').innerHTML = cfg.pal.c.slice(0, cfg.n).map(c => `<i style="background:${c}"></i>`).join('');
-  $('#params tbody').innerHTML = cfg.sp.slice(0, cfg.n).map((s, i) =>
+  $('#params tbody').innerHTML = cfg.eff.slice(0, cfg.n).map((s, i) =>
     `<tr><td><i style="background:${cfg.pal.c[i]}"></i>${i + 1}</td><td>${deg(s.sa)}</td><td>${(s.sd / scale).toFixed(0)} px</td><td>${deg(s.ra)}</td><td>${Math.round(s.fade * 100)}%</td></tr>`).join('');
 }
 $('#bPrev').onclick = () => load(patternNo - 1);
