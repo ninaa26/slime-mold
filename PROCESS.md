@@ -5,12 +5,11 @@ How this piece got from a single slime mould on a tree to rival colonies, based 
 ## The versions
 
 1. **A slime mould on a tree.** The first version was one colony foraging over a recursive tree (*The Nature of Code* 8.6), drawn in 2D canvas, with a small pipeline that captures frames and turns them into a GIF. That's what's in `specimen/` now.
-2. **A foraging rewrite (side branch, not kept).** This version tried to act more like the real organism: tips carried food so busy routes thickened, starving tips pulled back, one tip in five kept exploring, and spots got crowded. It also dropped the sliders and panels for a quieter dock and a "How it grows" sheet. None of those extra rules made it into the final piece, which is why they're no longer in the credits.
+2. **A foraging rewrite (side branch, not kept).** This version tried to act more like the real organism: tips carried food so busy routes thickened, starving tips pulled back, one tip in five kept exploring, and spots got crowded. It also dropped the sliders and panels for a quieter dock and a "How it grows" sheet. None of those extra rules made it into the final piece.
 3. **Rival colonies on the GPU.** About a million tips in two or three colonies, each following its own trail and avoiding the others', in WebGL2. Clicking drops an oat flake, which every colony races for and eats. Dragging lays a line of oats, which the colonies turn into a road. Shift-drag stirs.
-4. **Getting the tree version ready to hand in.** A Pages entry point, a plain-language rules panel, switches to turn its rules off, a phone layout, and a README. All of this was done on the tree version first.
-5. **The main site swap.** Claude had set the tree version up as the main site. I said that was the wrong slime mould and pointed it at the multi-colony piece. That piece became `index.html` and the tree became `specimen/`.
-6. **Real oats.** The oats were 12 pre-drawn sprites that looked like chips. I asked for photorealistic flakes that are a little different every time, like an oatmeal oat and not like a Ruffles chip. Each flake is now generated from its own seed.
-7. **Making it explainable.** Four sliders that bend a pattern without losing it, a note on why six rules only get four switches, and a "What's new here" section that separates what I added from what I borrowed.
+4. **The main site swap.** Claude had set the tree version up as the main site. I said that was the wrong slime mould and pointed it at the multi-colony piece. That piece became `index.html` and the tree became `specimen/`.
+5. **Real oats.** The oats were 12 pre-drawn sprites that looked like chips. I asked for photorealistic flakes that are a little different every time, like an oatmeal oat and not like a Ruffles chip. Each flake is now generated from its own seed.
+6. **Making it explainable.** A plain-language rules panel and switches that turn rules off (tried first on the tree version), a phone layout, four sliders that bend a pattern without losing it, a note on why six rules only get four switches, and a "What's new here" section that separates what I added from what I borrowed.
 
 ## Decisions and what I didn't pick
 
